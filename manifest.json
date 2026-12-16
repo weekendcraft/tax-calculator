@@ -1,21 +1,23 @@
 {
-  "name": "SG \u00b7 ID Income Tax Calculator",
-  "short_name": "Tax Calc",
-  "description": "Estimate Singapore and Indonesia personal income tax with auto reliefs",
+  "name": "Straits Tax Atlas",
+  "short_name": "Tax Atlas",
+  "description": "Compare employment income tax across Southeast Asia.",
   "start_url": "./",
+  "scope": "./",
   "display": "standalone",
-  "background_color": "#ffffff",
-  "theme_color": "#e2231a",
+  "background_color": "#f2f6f5",
+  "theme_color": "#101f2a",
   "icons": [
     {
-      "src": "icons/icon-192.png",
+      "src": "icons/atlas-192.png",
       "sizes": "192x192",
       "type": "image/png"
     },
     {
-      "src": "icons/icon-512.png",
+      "src": "icons/atlas-512.png",
       "sizes": "512x512",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any maskable"
     }
   ]
 }

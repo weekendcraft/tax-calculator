@@ -1,918 +1,606 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#059669">
-<meta name="description" content="Free income tax calculator for Singapore, Indonesia and Malaysia. Estimate YA2027 tax (IRAS), PPh 21 (DJP) and LHDN income tax with automatic CPF, PTKP and EPF reliefs. Runs in your browser.">
-<meta property="og:title" content="SG · ID · MY Income Tax Calculator">
-<meta property="og:description" content="Estimate your income tax for Singapore, Indonesia and Malaysia — auto CPF, PTKP and EPF reliefs, resident & non-resident. Free, private, no sign-up.">
-<meta property="og:type" content="website">
-<meta property="og:url" content="https://weekendcraft.github.io/tax-calculator/">
-<meta name="twitter:card" content="summary">
-
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Compare resident employment income tax across all 11 Southeast Asian countries.">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#101f2a">
 <link rel="manifest" href="manifest.json">
-<link rel="apple-touch-icon" href="icons/icon-192.png">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="Tax Calc">
-<link rel="icon" type="image/png" href="icons/icon-192.png">
-<title>SG · ID Income Tax Calculator</title>
+<link rel="apple-touch-icon" href="icons/atlas-192.png">
+<link rel="icon" type="image/png" href="icons/atlas-192.png">
+<title>Straits Tax Atlas</title>
 <script defer src="https://cloud.umami.is/script.js" data-website-id="7f5eeb70-81f0-4015-8618-d9b333a12116"></script>
 <style>
-* { box-sizing: border-box; margin: 0; padding: 0; }
-
 :root {
-  --bg: #f2f4f7;
-  --ink: #1a1d21;
-  --muted: #5f6570;
-  --line: #d3d7de;
-  --card: #ffffff;
-  --accent: #059669;
-  --accent-ink: #ffffff;
-  --radius: 10px;
-  --radius-lg: 14px;
-  --shadow: 0 1px 3px rgba(0,0,0,.08);
-  --border: 0;
-  --font-display: -apple-system, "Segoe UI", sans-serif;
-  --font-body: -apple-system, "Segoe UI", sans-serif;
-  --font-num: ui-monospace, "SF Mono", Menlo, monospace;
-  --maxw: 560px;
-  --label-transform: uppercase;
-  --label-tracking: .04em;
-  --label-weight: 600;
+  --navy:#101f2a; --ink:#172b36; --muted:#51636a; --line:#e0e8e6; --page:#f2f6f5;
+  --lime:#dcf88b; --teal:#246854; --light:#e9f3ee; --orange:#e6a45d;
+  font-family:Inter, "Avenir Next", system-ui, sans-serif; color:var(--ink); background:var(--page);
 }
-
-html { color-scheme: light; }
-
-body {
-  font-family: var(--font-body);
-  background: var(--bg);
-  color: var(--ink);
-  padding: 20px 16px 96px;
-  max-width: var(--maxw);
-  margin: 0 auto;
+* { box-sizing:border-box }
+html { scroll-behavior:smooth }
+body { margin:0; font-size:1rem; line-height:1.48 }
+button,input,select { font:inherit }
+button,select,summary { cursor:pointer }
+button { color:inherit }
+a { color:var(--teal); text-underline-offset:4px; font-weight:650 }
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible { outline:3px solid #498e77; outline-offset:3px }
+[hidden] { display:none!important }
+.wrap { width:min(1200px, calc(100% - 64px)); margin-inline:auto }
+.mast {
+  color:white; background:radial-gradient(ellipse at 92% 90%,#254639 0,transparent 48%),var(--navy);
+  position:relative; overflow:hidden;
 }
+.top { height:72px; display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #ffffff26 }
+.brand { display:flex; align-items:center; gap:.35em; color:white; text-decoration:none; font-size:1.1rem; letter-spacing:-.035em; font-weight:800 }
+.brand>span:last-child { font-weight:500; color:#d2dece }
+.brand-icon { display:flex; align-items:flex-end; gap:3px; padding:8px; width:32px; height:32px; background:var(--lime); border-radius:8px; margin-right:6px }
+.brand-icon i { background:var(--navy); width:4px; height:7px; border-radius:1px }
+.brand-icon i:nth-child(2) { height:11px } .brand-icon i:nth-child(3) { height:15px }
+.top-link { color:#dce7df; text-decoration:none; font-size:.9rem }
+.top-link:hover { text-decoration:underline }
+.hero { min-height:314px; padding-block:37px 45px; display:flex; align-items:end; justify-content:space-between; gap:30px; position:relative }
+.hero::after { content:""; position:absolute; width:420px; height:420px; top:-60px; right:-60px; pointer-events:none; transform:rotate(-28deg); opacity:.18; background:repeating-radial-gradient(ellipse at center,transparent 0 14px,#9bc3a7 15px 16px,transparent 17px 29px); mask-image:linear-gradient(120deg,transparent 10%,black,transparent 83%) }
+.region { color:var(--lime); font-size:.75rem; font-weight:750; letter-spacing:.17em }
+h1,h2,h3,p { margin:0 }
+h1 { font-size:clamp(2.8rem,6.1vw,5.45rem); letter-spacing:-.078em; line-height:.94; margin:14px 0 18px; font-weight:760 }
+h1 em { color:var(--lime); font-style:normal }
+.hero p { color:#d5e1dc; max-width:48ch }
+.hero-meta { position:relative; z-index:1; display:grid; gap:2px; border-left:1px solid #ffffff48; padding-left:18px; min-width:195px; font-size:.8rem; color:#d5e1dc }
+.hero-meta strong { color:white; font-size:1.5rem; letter-spacing:-.045em }
+.workspace { display:grid; grid-template-columns:minmax(266px,.82fr) minmax(0,2fr); gap:20px; align-items:start; margin-top:24px }
+.panel { background:white; border:1px solid var(--line); border-radius:18px; padding:24px; box-shadow:0 3px 12px #192d2210 }
+.section-head { display:flex; align-items:center; justify-content:space-between; gap:12px }
+.section-head p { color:var(--muted); font-size:.86rem; margin-top:2px }
+h2 { font-size:1.48rem; line-height:1.14; letter-spacing:-.045em }
+h3 { font-size:1.1rem; letter-spacing:-.025em }
+.quiet { border:0; background:transparent; padding:5px 2px; color:var(--teal); font-weight:700; font-size:.88rem }
+.quiet:hover { text-decoration:underline }
+.period,.view { display:flex; border-radius:10px; background:#edf2f0; padding:4px; gap:3px }
+.period { margin-top:20px }
+.period button,.view button { border:0; background:transparent; border-radius:7px; padding:6px 10px; font-weight:700; font-size:.88rem; white-space:nowrap; color:#425852 }
+.period button { flex:1 }
+button[aria-pressed="true"] { background:white; color:var(--ink); box-shadow:0 1px 4px #213e3620 }
+.field { margin-top:14px; min-width:0 }
+.field label,.toggle-row label { display:block; margin-bottom:5px; font-size:.9rem; font-weight:700 }
+.money-input { display:flex; gap:9px; align-items:center; background:#f8faf9; border:1px solid #d9e4de; border-radius:10px; padding:8px 10px; min-height:43px }
+.money-input:focus-within { border-color:var(--teal) }
+.money-input span { color:var(--teal); font-size:.76rem; font-weight:750; letter-spacing:.06em }
+.money-input input { min-width:0; width:100%; border:0; background:transparent; color:var(--ink); padding:0; font-weight:650; font-variant-numeric:tabular-nums }
+.money-input input:focus-visible { outline:none }
+.currency-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px }
+select { appearance:none; width:100%; border-radius:9px; padding:8px 30px 8px 10px; background:#f8faf9; border:1px solid #d9e4de; color:var(--ink); font-weight:650; background-image:linear-gradient(45deg,transparent 50%,#40584d 50%),linear-gradient(135deg,#40584d 50%,transparent 50%); background-position:calc(100% - 15px) 50%,calc(100% - 10px) 50%; background-size:5px 5px; background-repeat:no-repeat }
+.toggle-row { display:flex; justify-content:space-between; align-items:center; padding-block:15px; gap:12px }
+.toggle-row label { margin:0; cursor:pointer }
+.toggle-row p,.small { color:var(--muted); font-size:.82rem }
+input[role="switch"] { appearance:none; flex:none; width:42px; height:24px; background:#687a74; border-radius:30px; margin:0; position:relative; cursor:pointer }
+input[role="switch"]::before { content:""; display:block; position:absolute; width:18px; height:18px; border-radius:50%; background:white; top:3px; left:3px }
+input[role="switch"]:checked { background:var(--teal) }
+input[role="switch"]:checked::before { transform:translateX(18px) }
+.secondary { width:100%; display:flex; align-items:center; justify-content:space-between; background:#f3f8f5; border:1px solid var(--line); padding:8px 11px; border-radius:9px; font-weight:700; font-size:.88rem }
+.secondary:hover { background:var(--light) } .secondary span { color:var(--teal); font-family:monospace }
+.scenario>.small { margin-top:8px }
+.chart-key { display:flex; gap:16px; margin-top:16px; color:var(--muted); font-size:.82rem }
+.chart-key span { display:flex; align-items:center; gap:6px }
+.chart-key i { width:10px; height:10px; background:var(--teal); border-radius:3px }
+.chart-key span:nth-child(2) i { background:var(--orange) }
+.compare-help { margin-top:4px }
+#results { margin-top:8px }
+.country-row { display:grid; width:100%; grid-template-columns: minmax(112px,1fr) minmax(26px,1.5fr) minmax(80px,.78fr) minmax(43px,.42fr); align-items:center; gap:10px; text-align:left; font-size:.9rem; padding:7px 8px; background:white; border:1px solid transparent; border-bottom-color:#edf1f0; border-radius:7px; min-height:38px }
+.country-row:hover { background:#f5f9f6 }
+.country-row[aria-current="true"] { background:#e8f3ec; border-color:#c7e0d1 }
+.country-name { font-weight:700; display:flex; align-items:center; gap:7px }
+.flag { font-size:1.06rem }
+.bar { display:flex; height:8px; border-radius:20px; background:#e9efed; overflow:hidden }
+.bar i { height:100%; background:var(--teal); transition:width .18s ease }
+.bar i+ i { background:var(--orange) }
+.row-value,.row-rate { text-align:right; font-variant-numeric:tabular-nums; font-weight:750; overflow-wrap:anywhere }
+.row-rate { color:var(--muted); font-size:.83rem }
+.detail,.method { margin-top:20px; scroll-margin-top:16px }
+.detail-head a { font-size:.88rem }
+.metrics { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px; margin-block:18px }
+.metric { border-radius:10px; padding:11px 13px; background:#edf5f0; min-width:0 }
+.metric span { display:block; color:var(--muted); font-size:.85rem }
+.metric strong { display:block; font-size:clamp(1rem,2.45vw,1.65rem); letter-spacing:-.04em; overflow-wrap:anywhere; font-variant-numeric:tabular-nums }
+.detail-body { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.65fr); gap:26px }
+.assumptions dl { margin:8px 0 0 }
+.assumptions dl div { display:flex; flex-wrap:wrap; gap:4px 10px; justify-content:space-between; border-bottom:1px solid var(--line); padding:6px 0; font-size:.9rem }
+.assumptions dd { margin:0; font-weight:700 }
+.rule { background:#f1f6f4; border-radius:9px; padding:10px; margin-top:12px; font-size:.86rem }
+#deduction-help { margin-top:6px }
+.error { color:#a12626; font-size:.86rem; margin-top:6px }
+.brackets>.small { margin-block:4px 8px }
+.table-wrap { overflow:auto }
+table { width:100%; border-collapse:collapse; font-variant-numeric:tabular-nums; font-size:.86rem }
+th,td { padding:8px; text-align:right; border-bottom:1px solid var(--line); white-space:nowrap }
+th:first-child,td:first-child { text-align:left }
+th { background:#f1f6f4 }
+td { color:var(--muted) }
+.active-band td { color:var(--ink) }
+.method p { margin-top:10px; max-width:85ch; color:var(--muted) }
+.sources { display:flex; flex-wrap:wrap; gap:8px 16px; margin-top:14px; font-size:.88rem }
+.footer { display:flex; justify-content:space-between; padding-block:18px 26px; gap:8px; color:var(--muted); font-size:.84rem }
+dialog { border:1px solid var(--line); border-radius:16px; width:min(550px,calc(100% - 30px)); max-height:calc(100% - 30px); padding:22px; color:var(--ink); box-shadow:0 15px 60px #16282050 }
+dialog::backdrop { background:#0c1e2ab0 }
+dialog p { margin-top:8px; color:var(--muted) }
+.fx-fields { display:grid; grid-template-columns:1fr 1fr; gap:0 14px }
+.fx-fields input { width:100%; padding:7px 9px; border-radius:8px; border:1px solid #d9e4de }
+.actions { display:flex; justify-content:space-between; align-items:center; gap:10px; margin-top:18px }
+.primary { background:var(--teal); border:0; color:white; font-weight:700; border-radius:8px; padding:9px 13px }
+@media (max-width:850px) { .wrap{ width:calc(100% - 36px) } .workspace{ gap:14px; grid-template-columns:minmax(235px,.85fr) minmax(0,1.65fr) } .panel{ padding:17px } .hero-meta{ min-width:145px } .country-row{ grid-template-columns:minmax(99px,1fr) minmax(20px,.8fr) minmax(67px,.75fr) 40px; gap:5px } }
+@media (max-width:700px) { .workspace,.detail-body{ grid-template-columns:1fr } .hero{ min-height:auto; display:block; padding-block:30px } .hero-meta{ display:none } .hero::after{ opacity:.10 } .top{ height:60px } }
+@media (max-width:410px) { .wrap{ width:calc(100% - 24px) } .panel{ padding:13px } .metrics{ grid-template-columns:1fr 1fr } .result-head{ align-items:flex-start; flex-direction:column } .country-row{ padding-inline:3px; font-size:.82rem } .top-link{ font-size:.8rem } }
+@media (prefers-reduced-motion:reduce) { *,*::before,*::after { scroll-behavior:auto!important; transition:none!important } }
 
-h1 {
-  font-family: var(--font-display);
-  font-size: 1.2rem;
-  margin-bottom: 12px;
-}
-
-.tabs { display: flex; gap: 8px; margin-bottom: 16px; }
-.tab {
-  flex: 1; padding: 11px 8px;
-  font-size: .92rem; font-weight: var(--label-weight);
-  text-align: center; cursor: pointer; user-select: none;
-  background: var(--card); color: var(--muted);
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-}
-.tab.active {
-  background: var(--accent); color: var(--accent-ink);
-  border-color: var(--accent);
-}
-.page { display: none; }
-.page.active { display: block; }
-
-.note { font-size: .74rem; color: var(--muted); margin-bottom: 12px; line-height: 1.5; }
-
-.card {
-  background: var(--card);
-  border-radius: var(--radius-lg);
-  border: var(--border) solid var(--line);
-  padding: 16px; margin-bottom: 14px;
-  box-shadow: var(--shadow);
-}
-.card h2 { font-family: var(--font-display); font-size: .98rem; margin-bottom: 12px; }
-.result {
-  background: var(--card);
-  border-radius: var(--radius-lg);
-  border: var(--border) solid var(--line);
-  padding: 18px;
-  box-shadow: var(--shadow);
-}
-
-.row { display: flex; gap: 10px; margin-bottom: 10px; }
-.row:last-child { margin-bottom: 0; }
-.income-grid { display: grid; grid-template-columns: 1fr 2fr 1fr; gap: 8px 10px; margin-bottom: 10px; }
-.income-grid .field:nth-child(4) { grid-column: 1 / 3; }
-
-.field { flex: 1; min-width: 0; }
-label {
-  display: block;
-  font-size: .68rem;
-  text-transform: var(--label-transform);
-  letter-spacing: var(--label-tracking);
-  font-weight: var(--label-weight);
-  color: var(--muted);
-  margin-bottom: 5px;
-}
-input, select {
-  width: 100%; padding: 10px;
-  font-size: 1rem; font-family: var(--font-num);
-  font-variant-numeric: tabular-nums;
-  background: var(--card); color: var(--ink);
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-}
-input:focus, select:focus { outline: 2px solid var(--accent); outline-offset: 0; border-color: transparent; }
-
-.line {
-  display: flex; justify-content: space-between; align-items: baseline;
-  padding: 8px 0; font-size: .95rem; gap: 8px;
-  border-bottom: 1px solid var(--line);
-}
-.line:last-of-type { border-bottom: none; }
-.line .k { color: var(--muted); }
-.line .v { font-family: var(--font-num); font-variant-numeric: tabular-nums; }
-.big {
-  font-family: var(--font-display);
-  font-size: 1.7rem; font-weight: 800;
-  color: var(--accent);
-  text-align: center; padding: 8px 0 2px;
-  font-variant-numeric: tabular-nums;
-}
-.biglabel { text-align: center; font-size: .72rem; color: var(--muted); margin-bottom: 10px; }
-
-.stats { display: flex; gap: 10px; margin-top: 10px; }
-.stat {
-  flex: 1; border: var(--border) solid var(--line);
-  background: color-mix(in srgb, var(--accent) 8%, var(--card));
-  border-radius: var(--radius);
-  padding: 10px 8px; text-align: center;
-}
-.stat .v { font-weight: 700; font-size: .98rem; font-family: var(--font-num); font-variant-numeric: tabular-nums; }
-.stat .l {
-  font-size: .6rem; color: var(--muted);
-  text-transform: var(--label-transform); letter-spacing: var(--label-tracking);
-}
-
-.tablewrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
-#cmp-table { font-size: .8rem; }
-table { width: 100%; border-collapse: collapse; margin-top: 6px; font-size: .8rem; }
-td, th { padding: 6px; border-bottom: 1px solid var(--line); text-align: right; white-space: nowrap; }
-td:first-child, th:first-child { text-align: left; }
-th {
-  color: var(--muted); font-size: .64rem;
-  text-transform: var(--label-transform); letter-spacing: var(--label-tracking);
-  font-weight: var(--label-weight);
-}
-
-.content h2 { font-family: var(--font-display); font-size: 1.08rem; margin: 24px 0 8px; }
-.content h3 { font-family: var(--font-display); font-size: .92rem; margin: 16px 0 6px; }
-.content p { font-size: .86rem; line-height: 1.6; margin-bottom: 8px; }
-.content ul { margin: 0 0 8px 18px; }
-.content li { font-size: .86rem; line-height: 1.55; margin-bottom: 4px; }
-.content table { font-size: .78rem; }
-
-details { margin-top: 10px; font-size: .84rem; }
-summary { cursor: pointer; color: var(--accent); font-weight: var(--label-weight); padding: 6px 0; }
-.updated, .disclaimer { font-size: .7rem; color: var(--muted); line-height: 1.5; }
-.updated { margin-bottom: 8px; }
-.disclaimer { margin-top: 16px; }
-.disclaimer a { color: var(--accent); }
-
-.fb { display: block; text-align: center; margin: 4px 0 16px; }
-.fb a {
-  font-size: .8rem; color: var(--muted); text-decoration: none;
-  border: 1px solid var(--line); padding: 7px 16px;
-  border-radius: 999px; display: inline-block; background: var(--card);
-}
-.fb a:hover { color: var(--accent); border-color: var(--accent); }
-
-#theme-bar {
-  position: fixed; left: 50%; transform: translateX(-50%);
-  bottom: 14px; z-index: 99;
-  display: flex; align-items: center; gap: 4px;
-  background: #101216; color: #c9cfd6;
-  padding: 6px 8px; border-radius: 999px;
-  box-shadow: 0 4px 18px rgba(0,0,0,.35);
-  border: 1px solid #2a2f36;
-  max-width: calc(100vw - 20px); overflow-x: auto;
-}
-#theme-bar-label {
-  font-size: .58rem; letter-spacing: .12em; color: #6b7480;
-  padding: 0 6px 0 4px; user-select: none;
-}
-#theme-bar button {
-  font-family: ui-monospace, Menlo, monospace;
-  font-size: .72rem; padding: 6px 10px; cursor: pointer;
-  background: transparent; color: #c9cfd6;
-  border: 1px solid transparent; border-radius: 999px;
-  white-space: nowrap;
-}
-#theme-bar button:hover { color: #fff; border-color: #3a4048; }
-#theme-bar button.on { background: #2a2f36; color: #fff; border-color: #3a4048; }
-
-@import url('https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;700;900&family=IBM+Plex+Mono:wght@400;600&display=swap');
-
-:root {
-  --bg: #ffffff;
-  --ink: #111111;
-  --muted: #6e6e6e;
-  --line: #111111;
-  --card: #ffffff;
-  --accent: #e2231a;
-  --accent-ink: #ffffff;
-  --radius: 0px;
-  --radius-lg: 0px;
-  --shadow: none;
-  --border: 1px;
-  --font-display: "Archivo", "Helvetica Neue", sans-serif;
-  --font-body: "Archivo", "Helvetica Neue", sans-serif;
-  --font-num: "IBM Plex Mono", Menlo, monospace;
-  --label-transform: uppercase;
-  --label-tracking: .1em;
-  --label-weight: 700;
-}
-
-html { color-scheme: light; }
-
-body { padding-top: 28px; }
-
-h1 {
-  font-weight: 900; font-size: 1.9rem; letter-spacing: -.03em;
-  text-transform: uppercase; line-height: 1.05;
-  border-bottom: 3px solid var(--ink);
-  padding-bottom: 10px; margin-bottom: 16px;
-}
-
-.tabs { gap: 6px; }
-.tab {
-  border: 1px solid var(--ink); border-radius: 0;
-  background: var(--card); color: var(--ink);
-  font-size: .8rem; font-weight: 700;
-  text-transform: var(--label-transform); letter-spacing: var(--label-tracking);
-  padding: 12px 4px;
-}
-.tab:hover { background: #f2f2f2; }
-.tab.active { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
-
-.card, .result { border: 1px solid var(--ink); border-radius: 0; box-shadow: none; padding: 16px; }
-.card h2 { text-transform: uppercase; letter-spacing: .08em; font-weight: 900; font-size: .85rem; }
-
-.note { border-left: 3px solid var(--accent); padding-left: 10px; font-size: .72rem; }
-
-input, select { border: 1px solid var(--ink); border-radius: 0; }
-input:focus, select:focus { outline: 2px solid var(--accent); outline-offset: -2px; border-color: transparent; }
-
-.line { border-bottom: 1px solid #ddd; }
-.line .v { font-weight: 600; }
-.big { font-family: var(--font-num); font-weight: 600; font-size: 1.55rem; color: var(--ink); }
-.biglabel { text-transform: var(--label-transform); letter-spacing: .12em; font-weight: 700; }
-
-.stat {
-  background: var(--card); border: 1px solid var(--ink);
-  border-radius: 0; text-align: left; padding: 10px 12px;
-}
-.stat .v { font-family: var(--font-num); font-weight: 600; }
-.stat .l { letter-spacing: .08em; }
-
-th { border-bottom: 2px solid var(--ink); }
-td, th { border-bottom: 1px solid #ddd; }
-#cmp-table td { font-family: var(--font-num); font-size: .76rem; }
-
-summary { color: var(--accent); text-transform: uppercase; letter-spacing: .06em; font-size: .72rem; }
-.fb a { border-radius: 0; border: 1px solid var(--ink); background: var(--card); font-weight: 700; font-size: .72rem; text-transform: uppercase; letter-spacing: .08em; }
-.fb a:hover { background: var(--accent); color: #fff; border-color: var(--accent); }
-.disclaimer a { color: var(--accent); }
-
-/* --- extras (parity with main app features) --- */
-.tablewrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
-.income-grid { display: grid; grid-template-columns: 1fr 2fr 1fr; gap: 8px 10px; margin-bottom: 16px; }
-.income-grid .field:nth-child(4) { grid-column: 1 / 3; }
-
-/* --- swiss dark --- */
-@media (prefers-color-scheme: dark) {
-  html { color-scheme: dark; }
-  :root {
-    --bg: #141414; --ink: #f2f2f2; --muted: #9a9a9a; --line: #f2f2f2;
-    --card: #1d1d1d; --accent: #e2231a; --accent-ink: #ffffff;
-  }
-  body { background: var(--bg); color: var(--ink); }
-  .tab { background: var(--card); color: var(--ink); border-color: var(--ink); }
-  .tab:hover { background: #262626; }
-  .tab.active { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
-  .card, .result { background: var(--card); border-color: var(--ink); }
-  input, select { background: var(--card); color: var(--ink); border-color: var(--ink); }
-  .line { border-color: #333; }
-  td, th { border-color: #333; }
-  th { border-color: var(--ink); }
-  .stat { background: var(--card); border-color: var(--ink); }
-  .fb a { background: var(--card); color: var(--ink); border-color: var(--ink); }
-  .fb a:hover { background: var(--accent); color: #fff; border-color: var(--accent); }
-  .big { color: var(--ink); }
-  .note { color: var(--muted); }
-}
-
+.family { margin-top:14px; border:1px solid var(--line); border-radius:10px; padding:9px 11px; }
+.family summary { font-weight:700; font-size:.9rem; }
+.family .field { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:10px; }
+.family .field label { margin:0; }
+.family input[type="number"] { width:70px; padding:4px 7px; border:1px solid #d9e4de; border-radius:7px; }
+.family input[type="checkbox"] { width:18px; height:18px; flex:none; accent-color:var(--teal); }
+#family-help, #family-source { margin-top:8px; }
+#family-source { display:inline-block; font-size:.82rem; }
 </style>
-  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebApplication", "name": "SG · ID · MY Income Tax Calculator", "url": "https://weekendcraft.github.io/tax-calculator/", "applicationCategory": "FinanceApplication", "operatingSystem": "Any", "description": "Free income tax calculator for Singapore (IRAS YA2026/YA2027), Indonesia (PPh 21) and Malaysia (LHDN) with automatic CPF, PTKP and EPF reliefs. Runs entirely in your browser.", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}}]}</script>
+
 </head>
 <body>
-  <h1>Income Tax Calculator</h1>
-  <div class="tabs">
-    <div class="tab active" id="tab-cmp" onclick="switchTab('cmp')">Compare</div>
-    <div class="tab" id="tab-sg" onclick="switchTab('sg')">SG</div>
-    <div class="tab" id="tab-id" onclick="switchTab('id')">ID</div>
-    <div class="tab" id="tab-my" onclick="switchTab('my')">MY</div>
+<header class="mast">
+  <div class="wrap top">
+    <a class="brand" href="./"><span class="brand-icon" aria-hidden="true"><i></i><i></i><i></i></span>Straits<span>Tax Atlas</span></a>
+    <a class="top-link" href="#method">Method &amp; sources</a>
   </div>
-
-  <!-- ============ COMPARE ============ -->
-  <div class="page active" id="page-cmp">
-    <div class="note">Enter a salary (monthly or yearly) plus optional bonus and see it taxed as a <b>standard single resident employee</b> in all three countries, converted to your display currency. CPF/EPF are retirement savings, not lost money — shown separately. Use the country tabs for full detail (age, dependants, marital status).</div>
-    <div class="card">
-      <h2>Your income</h2>
-      <div class="income-grid">
-        <div class="field"><label for="cmp-period">Pay period</label>
-          <select id="cmp-period">
-            <option value="mo" selected>Monthly</option>
-            <option value="yr">Yearly</option>
-          </select>
-        </div>
-        <div class="field grow2"><label for="cmp-salary" id="cmp-salary-label">Monthly salary</label>
-          <input type="number" id="cmp-salary" placeholder="e.g. 5000" inputmode="decimal">
-        </div>
-        <div class="field"><label for="cmp-cur">Currency</label>
-          <select id="cmp-cur"></select>
-        </div>
-        <div class="field grow2"><label for="cmp-bonus">Bonus / 13th month (per yr)</label>
-          <input type="number" id="cmp-bonus" placeholder="optional" inputmode="decimal">
-        </div>
-        <div class="field"><label for="cmp-disp">Show in</label>
-          <select id="cmp-disp"></select>
-        </div>
-      </div>
-      <div class="row">
-        <div class="field"><label for="sg-age2">SG: CPF?</label>
-          <select id="cmp-sgcpf">
-            <option value="yes" selected>Citizen/PR</option>
-            <option value="no">No CPF</option>
-          </select>
-        </div>
-        <div class="field"><label for="cmp-idmarried">ID: married?</label>
-          <select id="cmp-idmarried">
-            <option value="no" selected>Single</option>
-            <option value="yes">Married</option>
-          </select>
-        </div>
-        <div class="field"><label for="cmp-iddeps">ID: dependants</label>
-          <select id="cmp-iddeps">
-            <option value="0" selected>0</option>
-            <option value="1">1</option>
-            <option value="2">2</option>
-            <option value="3">3</option>
-          </select>
-        </div>
-      </div>
-      <div class="note" style="margin:6px 0 0" id="cmp-fxnote">loading rates…</div>
+  <div class="wrap hero">
+    <div>
+      <div class="region">SOUTHEAST ASIA · PERSONAL INCOME TAX</div>
+      <h1>One salary.<br><em>Eleven tax systems.</em></h1>
+      <p>Compare income tax and see how much of your salary you keep across Southeast Asia.</p>
     </div>
-    <div class="result" id="cmp-result" style="display:none">
-      <div class="tablewrap"><table id="cmp-table"><thead><tr><th>Country</th><th>Income /yr</th><th>Tax /yr</th><th>Eff.</th><th>CPF/EPF /yr</th><th>Take-home /mo</th></tr></thead><tbody></tbody></table></div>
-      <div class="note" style="margin-top:8px">All amounts converted to your display currency at the FX rate shown. SG assumes resident below 55 with the options above; ID uses the marital status and dependants you choose; MY assumes a single resident.</div>
-    </div>
+    <div class="hero-meta"><span>Coverage</span><strong>11 countries</strong><span>Rates reviewed December 2026</span></div>
   </div>
-
-  <!-- ============ SINGAPORE ============ -->
-  <div class="page" id="page-sg">
-    <div class="note">Auto-computes CPF relief (only if you actually contribute CPF — citizenship/PR status, not tax residency) and earned income relief per IRAS rules. Foreigners on EP can be full tax residents yet pay no CPF.</div>
-    <div class="card">
-      <h2>Your details</h2>
-      <div class="row">
-        <div class="field"><label for="sg-ya">Year of Assessment</label>
-          <select id="sg-ya">
-            <option value="2027" selected>YA 2027 (income in 2026)</option>
-            <option value="2026">YA 2026 (income in 2025)</option>
-          </select>
+</header>
+<main class="wrap">
+  <noscript>This calculator requires JavaScript.</noscript>
+  <div class="workspace">
+    <section class="panel scenario" aria-labelledby="scenario-heading">
+      <div class="section-head"><h2 id="scenario-heading">Your scenario</h2><button class="quiet" id="reset" type="button">Reset</button></div>
+      <form id="scenario">
+        <div class="period" role="group" aria-label="Salary period">
+          <button type="button" id="annual" aria-pressed="true">Annual</button>
+          <button type="button" id="monthly" aria-pressed="false">Monthly</button>
         </div>
-        <div class="field"><label for="sg-res">Tax residency</label>
-          <select id="sg-res">
-            <option value="resident" selected>Resident</option>
-            <option value="nonresident">Non-resident</option>
-          </select>
+        <div class="field"><label for="salary" id="salary-label">Annual salary</label><div class="money-input"><span class="currency-label">SGD</span><input id="salary" inputmode="decimal" type="text" value="120,000" autocomplete="off" aria-describedby="input-error"></div></div>
+        <div class="field"><label for="bonus">Annual bonus</label><div class="money-input"><span class="currency-label">SGD</span><input id="bonus" inputmode="decimal" type="text" value="0" autocomplete="off" aria-describedby="input-error"></div></div>
+        <p id="input-error" class="error" role="alert" hidden></p>
+        <div class="currency-grid">
+          <div class="field"><label for="currency">Salary currency</label><select id="currency"></select></div>
+          <div class="field"><label for="display">Show results in</label><select id="display"></select></div>
         </div>
-      </div>
-      <div class="row">
-        <div class="field"><label for="sg-cpf">CPF contributions?</label>
-          <select id="sg-cpf">
-            <option value="yes" selected>Yes — Citizen / PR</option>
-            <option value="no">No — foreigner (EP etc.)</option>
-          </select>
-        </div>
-        <div class="field"><label for="sg-age">Age at 31 Dec of income year</label>
-          <select id="sg-age">
-            <option value="below55" selected>Below 55</option>
-            <option value="55_59">55 – 59</option>
-            <option value="60_64">60 – 64</option>
-            <option value="65_69">65 – 69</option>
-            <option value="70plus">70 &amp; above</option>
-          </select>
+        <div class="toggle-row"><div><label for="baseline">Baseline reliefs</label><p>Standard resident employee</p></div><input type="checkbox" id="baseline" role="switch" checked></div>
+      </form>
+      <button class="secondary" id="fx-open" type="button">Edit exchange rates <span>FX</span></button>
+      <p class="small">Illustrative exchange rates. Inputs stay in this tab.</p>
+    </section>
+    <section class="panel comparison" aria-labelledby="comparison-heading">
+      <div class="section-head result-head">
+        <div><h2 id="comparison-heading">Country comparison</h2><p id="comparison-description">Annual amounts · All 11 countries</p></div>
+        <div class="view" role="group" aria-label="Ranking metric">
+          <button type="button" id="after-view" aria-pressed="true">After tax</button><button type="button" id="tax-view" aria-pressed="false">Tax owed</button>
         </div>
       </div>
-      <div class="row">
-        <div class="field"><label for="sg-salary">Monthly salary (SGD)</label>
-          <input type="number" id="sg-salary" placeholder="e.g. 6500" inputmode="decimal">
-        </div>
-        <div class="field"><label for="sg-bonus">Bonus / AWS (SGD)</label>
-          <input type="number" id="sg-bonus" placeholder="0" inputmode="decimal">
-        </div>
-        <div class="field"><label for="sg-months">Months</label>
-          <input type="number" id="sg-months" value="12" min="1" max="12" inputmode="numeric">
-        </div>
-      </div>
-      <div class="row">
-        <div class="field"><label for="sg-other">Other taxable income (SGD, opt.)</label>
-          <input type="number" id="sg-other" placeholder="0" inputmode="decimal">
-        </div>
-        <div class="field"><label for="sg-reliefs">Other reliefs (SGD, opt.)</label>
-          <input type="number" id="sg-reliefs" placeholder="0" inputmode="decimal">
-        </div>
-      </div>
-    </div>
-    <div class="card" id="sg-famcard">
-      <h2>Dependant reliefs (resident only)</h2>
-      <div class="row">
-        <div class="field"><label for="sg-spouse">Spouse relief (living with you)</label>
-          <select id="sg-spouse">
-            <option value="0" selected>No</option>
-            <option value="2000">Yes — $2,000</option>
-          </select>
-        </div>
-        <div class="field"><label for="sg-children">Children (QCR $4,000 each)</label>
-          <input type="number" id="sg-children" value="0" min="0" max="20" inputmode="numeric">
-        </div>
-      </div>
-      <div class="row">
-        <div class="field"><label for="sg-parStaying">Parents staying with you ($9,000)</label>
-          <input type="number" id="sg-parStaying" value="0" min="0" max="4" inputmode="numeric">
-        </div>
-        <div class="field"><label for="sg-parNot">Parents not staying ($5,500)</label>
-          <input type="number" id="sg-parNot" value="0" min="0" max="4" inputmode="numeric">
-        </div>
-      </div>
-      <div class="note" style="margin:0">Spouse: also requires spouse income ≤ $8,000/yr. Child/parent reliefs may be shared with other claimants — enter only your share if applicable.</div>
-    </div>
-    <div class="result" id="sg-result" style="display:none">
-      <div class="big" id="sg-netTax">—</div>
-      <div class="biglabel" id="sg-netLabel">estimated tax payable</div>
-      <div class="line"><span class="k">Total income</span><span id="sg-income">—</span></div>
-      <div class="line"><span class="k">CPF employee relief</span><span id="sg-cpfRelief">—</span></div>
-      <div class="line"><span class="k">Earned income relief</span><span id="sg-eirRelief">—</span></div>
-      <div class="line"><span class="k">Dependant + other reliefs</span><span id="sg-famRelief">—</span></div>
-      <div class="line"><span class="k"><b>Chargeable income</b></span><span id="sg-chargeable"><b>—</b></span></div>
-      <div class="line"><span class="k">Tax before rebate</span><span id="sg-grossTax">—</span></div>
-      <div class="line" id="sg-rebateRow" style="display:none"><span class="k">YA personal rebate</span><span id="sg-rebate">—</span></div>
-      <div class="stats">
-        <div class="stat"><div class="v" id="sg-effRate">—</div><div class="l">effective rate</div></div>
-        <div class="stat"><div class="v" id="sg-margRate">—</div><div class="l">marginal rate</div></div>
-        <div class="stat"><div class="v" id="sg-monthlyNet">—</div><div class="l">net / month</div></div>
-      </div>
-      <details>
-        <summary>Bracket breakdown</summary>
-        <table><thead><tr><th>Band</th><th>Rate</th><th>Tax</th></tr></thead><tbody id="sg-brackets"></tbody></table>
-      </details>
-    </div>
+      <div class="chart-key" id="chart-key"><span><i></i> After income tax</span><span><i></i> Income tax</span></div>
+      <p class="small compare-help">Percentages show effective tax rates. Select a country to see its calculation.</p>
+      <div id="results"></div>
+    </section>
   </div>
-
-  <!-- ============ INDONESIA ============ -->
-  <div class="page" id="page-id">
-    <div class="note">Estimates annual employee income tax (PPh 21, Pasal 17 UU HPP). The occupational expense (biaya jabatan, 5%, cap Rp6M/yr) and pension contribution (JP) are deducted automatically; the taxable base (PKP) is rounded down to full thousands.</div>
-    <div class="card">
-      <h2>Your details</h2>
-      <div class="row">
-        <div class="field"><label for="id-salary">Monthly salary (Rp)</label>
-          <input type="number" id="id-salary" placeholder="e.g. 15000000" inputmode="numeric">
-        </div>
-        <div class="field"><label for="id-thr">THR / bonus (Rp, per year)</label>
-          <input type="number" id="id-thr" placeholder="0" inputmode="numeric">
-        </div>
+  <section class="panel detail" id="detail" aria-labelledby="country-heading">
+    <div class="section-head detail-head"><div><h2 id="country-heading"></h2><p id="tax-period"></p></div><a id="country-source" target="_blank" rel="noopener">View rate source</a></div>
+    <div id="metrics" class="metrics"></div>
+    <div class="detail-body">
+      <div class="assumptions">
+        <h3>Calculation inputs</h3><dl id="income-detail"></dl>
+        <details class="family" id="family" hidden>
+          <summary>Spouse and dependant reliefs</summary>
+          <div id="family-fields"></div>
+          <p class="small" id="family-help"></p>
+          <a id="family-source" target="_blank" rel="noopener">Check relief eligibility</a>
+        </details>
+        <div class="field"><label for="deduction">Additional annual deductions</label><div class="money-input"><span id="local-currency"></span><input id="deduction" inputmode="decimal" type="text" autocomplete="off" value="0" aria-describedby="deduction-help deduction-error"></div></div>
+        <p class="small" id="deduction-help">Enter other eligible reliefs in local currency. Include each claim once.</p>
+        <p class="error" id="deduction-error" role="alert" hidden></p>
+        <p class="rule" id="rule"></p>
       </div>
-      <div class="row">
-        <div class="field"><label for="id-married">Marital status</label>
-          <select id="id-married">
-            <option value="no" selected>Single</option>
-            <option value="yes">Married</option>
-          </select>
-        </div>
-        <div class="field"><label for="id-deps">Dependants</label>
-          <select id="id-deps">
-            <option value="0" selected>0</option>
-            <option value="1">1</option>
-            <option value="2">2</option>
-            <option value="3">3</option>
-          </select>
-        </div>
-        <div class="field"><label for="id-jp">Pension / JP (Rp, per yr)</label>
-          <input type="number" id="id-jp" placeholder="auto: 2% of salary" inputmode="numeric">
-        </div>
-      </div>
-      <div class="row">
-        <div class="field"><label for="id-lain">Other taxable income (Rp, per year)</label>
-          <input type="number" id="id-lain" placeholder="0" inputmode="numeric">
-        </div>
+      <div class="brackets"><h3>Tax by bracket</h3><p class="small" id="bracket-caption"></p>
+        <div class="table-wrap"><table><thead><tr><th scope="col">Taxable band</th><th scope="col">Rate</th><th scope="col">Income in band</th><th scope="col">Tax</th></tr></thead><tbody id="band-rows"></tbody></table></div>
       </div>
     </div>
-    <div class="result" id="id-result" style="display:none">
-      <div class="big" id="id-netTax">—</div>
-      <div class="biglabel">estimasi PPh 21 setahun</div>
-      <div class="line"><span class="k">Penghasilan bruto</span><span id="id-gross">—</span></div>
-      <div class="line"><span class="k">Biaya jabatan (5%, maks 6 jt)</span><span id="id-biayaJabatan">—</span></div>
-      <div class="line"><span class="k">Iuran pensiun (JP)</span><span id="id-jpOut">—</span></div>
-      <div class="line"><span class="k">PTKP</span><span id="id-ptkp">—</span></div>
-      <div class="line"><span class="k"><b>Penghasilan Kena Pajak (PKP)</b></span><span id="id-pkp"><b>—</b></span></div>
-      <div class="stats">
-        <div class="stat"><div class="v" id="id-effRate">—</div><div class="l">tarif efektif</div></div>
-        <div class="stat"><div class="v" id="id-margRate">—</div><div class="l">tarif marginal</div></div>
-        <div class="stat"><div class="v" id="id-monthlyNet">—</div><div class="l">terima / bulan</div></div>
-      </div>
-      <details>
-        <summary>Rincian lapisan tarif</summary>
-        <table><thead><tr><th>Lapisan PKP</th><th>Tarif</th><th>PPh</th></tr></thead><tbody id="id-brackets"></tbody></table>
-      </details>
-    </div>
-  </div>
-
-  <!-- ============ MALAYSIA ============ -->
-  <div class="page" id="page-my">
-    <div class="note">Estimate your Malaysian personal income tax (LHDN YA2024+ brackets). Auto-deducts individual relief RM9,000 and EPF employee contribution (relief capped RM4,000). RM400 rebate auto-applied if chargeable income ≤ RM35,000.</div>
-    <div class="card">
-      <h2>Your details</h2>
-      <div class="row">
-        <div class="field"><label for="my-res">Tax residency</label>
-          <select id="my-res">
-            <option value="resident" selected>Resident</option>
-            <option value="nonresident">Non-resident</option>
-          </select>
-        </div>
-        <div class="field"><label for="my-age">Age at year end</label>
-          <select id="my-age">
-            <option value="below60" selected>Below 60</option>
-            <option value="60plus">60 &amp; above</option>
-          </select>
-        </div>
-      </div>
-      <div class="row">
-        <div class="field"><label for="my-salary">Monthly salary (RM)</label>
-          <input type="number" id="my-salary" placeholder="e.g. 8000" inputmode="decimal">
-        </div>
-        <div class="field"><label for="my-bonus">Bonus (RM)</label>
-          <input type="number" id="my-bonus" placeholder="0" inputmode="decimal">
-        </div>
-        <div class="field"><label for="my-months">Months</label>
-          <input type="number" id="my-months" value="12" min="1" max="12" inputmode="numeric">
-        </div>
-      </div>
-      <div class="row">
-        <div class="field"><label for="my-reliefs">Other reliefs (RM, opt.)</label>
-          <input type="number" id="my-reliefs" placeholder="0" inputmode="decimal">
-        </div>
-      </div>
-    </div>
-    <div class="result" id="my-result" style="display:none">
-      <div class="big" id="my-netTax">—</div>
-      <div class="biglabel" id="my-netLabel">estimated tax payable</div>
-      <div class="line"><span class="k">Total income</span><span id="my-income">—</span></div>
-      <div class="line"><span class="k">Individual relief</span><span id="my-indRelief">—</span></div>
-      <div class="line"><span class="k">EPF relief (capped RM4,000)</span><span id="my-epfRelief">—</span></div>
-      <div class="line"><span class="k">Other reliefs</span><span id="my-otherRelief">—</span></div>
-      <div class="line"><span class="k"><b>Chargeable income</b></span><span id="my-chargeable"><b>—</b></span></div>
-      <div class="line" id="my-rebateRow" style="display:none"><span class="k">RM400 rebate (≤RM35k)</span><span id="my-rebate">—</span></div>
-      <div class="stats">
-        <div class="stat"><div class="v" id="my-effRate">—</div><div class="l">effective rate</div></div>
-        <div class="stat"><div class="v" id="my-margRate">—</div><div class="l">marginal rate</div></div>
-        <div class="stat"><div class="v" id="my-monthlyNet">—</div><div class="l">net / month</div></div>
-      </div>
-      <details>
-        <summary>Bracket breakdown</summary>
-        <table><thead><tr><th>Band</th><th>Rate</th><th>Tax</th></tr></thead><tbody id="my-brackets"></tbody></table>
-      </details>
-    </div>
-  </div>
-
-  <div class="fb"><a href="https://docs.google.com/forms/d/e/1FAIpQLSeJ4P2Ch76kIHVl6KZBA1MNx8pil4kZ32nLrQDQLr8oKQllVg/viewform?usp=pp_url&amp;entry.267710623=tax-calculator" target="_blank" rel="noopener">Send feedback</a></div>
-
-
-  <div class="fb"><a href="./guide.html">Tax rates, rules &amp; FAQ</a></div>
-<div class="disclaimer">
-    Estimates for education only, not tax advice.
-    <b>SG:</b> IRAS resident brackets “From YA 2024 onwards”; YA 2026 personal rebate (60%, cap S$200) auto-applied. CPF relief only for Citizen/PR (employee rates by age band, OW ceiling YA2027 S$8,000/mo, YA2026 S$7,400/mo, annual cap S$37,740); PRs in their first 1–2 years pay graduated rates (not modelled). Dependant reliefs: spouse S$2,000 (living with you, spouse income ≤S$8,000), QCR S$4,000/child, parent S$9,000 staying / S$5,500 not staying — amounts may be shared between claimants, enter your share. Non-residents: employment income at 15% flat or resident rates, whichever is <i>higher</i>; no reliefs; other income 24%. Sources: <a href="https://www.iras.gov.sg">IRAS</a>, <a href="https://www.cpf.gov.sg">CPF</a>.
-    <b>MY:</b> LHDN YA2024+ brackets (0–30%), individual relief RM9,000, EPF employee 11% (60+: 5.5%) with relief capped RM4,000, RM400 rebate if chargeable ≤ RM35,000; non-residents flat 30%, no reliefs. Sources: <a href="https://www.hasil.gov.my">LHDN/Hasil</a>. <b>ID:</b> PPh 21 Pasal 17 UU HPP (5/15/25/30/35%), PTKP Rp54 jt + Rp4,5 jt kawin + Rp4,5 jt/tanggungan (maks 3), biaya jabatan 5% maks Rp6 jt/th, iuran pensiun deduktibel (BPJS Kesehatan tidak deduktibel); potongan bulanan Jan–Nov memakai TER (PP 58/2023) — kalkulator ini menampilkan angka tahunan. Sumber: <a href="https://www.pajak.go.id">DJP</a>.
-  </div>
-
+  </section>
+  <section class="panel method" id="method">
+    <h2>Method &amp; sources</h2>
+    <p>Estimates cover ordinary employment income for a full-year tax resident. After-tax income subtracts income tax only. Payroll contributions, special tax regimes and individual credits are outside the estimate. Use the country detail to add applicable family reliefs and other deductions. Check local filing rules before using a result for a return.</p>
+    <p>Comparison converts the same salary and bonus into each local currency. It ranks income after tax or income tax owed, using the exchange rates you set. Default exchange rates are illustrative and do not measure purchasing power.</p>
+    <div id="sources" class="sources"></div>
+  </section>
+</main>
+<footer class="wrap footer"><span>Straits Tax Atlas</span><a href="https://docs.google.com/forms/d/e/1FAIpQLSeJ4P2Ch76kIHVl6KZBA1MNx8pil4kZ32nLrQDQLr8oKQllVg/viewform?usp=pp_url&amp;entry.267710623=tax-calculator" target="_blank" rel="noopener">Send feedback</a></footer>
+<dialog id="fx-dialog" aria-labelledby="fx-title">
+  <div class="section-head"><h2 id="fx-title">Exchange rates</h2><button class="quiet" id="fx-close" type="button">Close</button></div>
+  <p>Enter local currency units per US$1. These rates apply to both the salary conversion and the display currency.</p>
+  <form id="fx-form"><div id="fx-fields" class="fx-fields"></div><div class="actions"><button type="button" class="quiet" id="fx-default">Restore defaults</button><button class="primary" type="submit">Apply rates</button></div></form>
+</dialog>
 <script>
-'use strict';
-const $ = id => document.getElementById(id);
-const fmtSG = n => 'S$' + Number(n).toLocaleString('en-SG', { maximumFractionDigits: 0 });
-const fmtID = n => 'Rp' + Math.round(Number(n)).toLocaleString('id-ID');
-function switchTab(c) {
-  for (const x of ['cmp', 'sg', 'id', 'my']) {
-    $('tab-' + x).classList.toggle('active', x === c);
-    $('page-' + x).classList.toggle('active', x === c);
+(() => {
+"use strict";
+const pwc = country => 'https://taxsummaries.pwc.com/' + country + '/individual/taxes-on-personal-income'
+const bands = (limits, rates) => rates.map((rate, i) => ({ limit: limits[i] ?? Infinity, rate }))
+
+const countries = [
+  { id:'SG', name:'Singapore', flag:'🇸🇬', currency:'SGD', fx:1.30, period:'2026 income · YA 2027',
+    bands:bands([20000,30000,40000,80000,120000,160000,200000,240000,280000,320000,500000,1000000],[0,2,3.5,7,11.5,15,18,19,19.5,20,22,23,24]),
+    allowance:() => 1000, reliefCap:80000, rule:'S$1,000 earned income relief assumes an employee under 55. The personal relief cap is S$80,000. No general rebate is applied for YA 2027.',
+    source:'https://www.iras.gov.sg/taxes/individual-income-tax/basics-of-individual-income-tax/tax-residency-and-tax-rates/individual-income-tax-rates' },
+  { id:'MY', name:'Malaysia', flag:'🇲🇾', currency:'MYR', fx:4.10, period:'YA 2026',
+    bands:bands([5000,20000,35000,50000,70000,100000,400000,600000,2000000],[0,1,3,6,11,19,25,26,28,30]),
+    allowance:() => 9000, rebate:income => income <= 35000 ? 400 : 0,
+    rule:'RM9,000 individual relief and up to RM400 resident rebate on chargeable income of RM35,000 or less when baseline reliefs are enabled.',
+    source:pwc('malaysia') },
+  { id:'ID', name:'Indonesia', flag:'🇮🇩', currency:'IDR', fx:16600, period:'2026 annual assessment',
+    bands:bands([60000000,250000000,500000000,5000000000],[5,15,25,30,35]),
+    allowance:gross => 54000000 + Math.min(gross * .05,6000000), roundTo:1000,
+    rule:'Single taxpayer PTKP of Rp54 million and occupational expense deduction of 5% up to Rp6 million for a full year. Taxable income is rounded down to the nearest Rp1,000.',
+    source:pwc('indonesia') },
+  { id:'TH', name:'Thailand', flag:'🇹🇭', currency:'THB', fx:32.50, period:'2026 resident schedule',
+    bands:bands([150000,300000,500000,750000,1000000,2000000,5000000],[0,5,10,15,20,25,30,35]),
+    allowance:gross => 60000 + Math.min(gross * .50,100000),
+    rule:'THB60,000 personal allowance and a 50% employment expense deduction capped at THB100,000.',
+    source:pwc('thailand') },
+  { id:'VN', name:'Vietnam', flag:'🇻🇳', currency:'VND', fx:26000, period:'2026 employment schedule',
+    bands:bands([120000000,360000000,720000000,1200000000],[5,10,20,30,35]),
+    allowance:() => 186000000, rule:'2026 five-band employment schedule. Includes a personal allowance of VND15.5 million per month when baseline reliefs are enabled.',
+    source:pwc('vietnam') },
+  { id:'PH', name:'Philippines', flag:'🇵🇭', currency:'PHP', fx:58.50, period:'Schedule from January 2023',
+    bands:bands([250000,400000,800000,2000000,8000000],[0,15,20,25,30,35]),
+    rule:'Uses the graduated compensation schedule. Enter only the taxable portion of your bonus, or enter any eligible 13th-month or other benefit exemption under additional deductions.',
+    source:pwc('philippines') },
+  { id:'KH', name:'Cambodia', flag:'🇰🇭', currency:'KHR', fx:4020, period:'Monthly salary tax',
+    bands:bands([1500000,2000000,8500000,12500000],[0,5,10,15,20]), monthly:true,
+    rule:'Applies the resident monthly cash-salary schedule. Annual scenarios assume a full year of regular pay and the entire bonus in one month.',
+    source:pwc('cambodia') },
+  { id:'LA', name:'Laos', flag:'🇱🇦', currency:'LAK', fx:21700, period:'Schedule from 3 July 2026',
+    bands:bands([30000000,60000000,180000000,300000000,780000000],[0,5,10,15,20,25]),
+    rule:'Uses the annual schedule in effect from 3 July 2026 across the scenario. The result is a full-year projection at those rates.',
+    source:pwc('lao-pdr') },
+  { id:'MM', name:'Myanmar', flag:'🇲🇲', currency:'MMK', fx:2100, period:'FY 2026–27 · from 1 April',
+    bands:bands([2000000,10000000,30000000,50000000,70000000],[0,5,10,15,20,25]), grossExempt:4800000,
+    allowance:gross => Math.min(gross * .20,10000000),
+    rule:'Gross annual salary up to MMK4.8 million is exempt. Above that, apply the bands to total taxable income after reliefs. Baseline relief is 20% up to MMK10 million. Set the exchange rate appropriate for your scenario.',
+    source:'https://www.dfdl.com/wp-content/uploads/dlm_uploads/2026/09/DFDL-Myanmar-Tax-Guide-2026.pdf#page=13',
+    supplemental:pwc('myanmar') },
+  { id:'BN', name:'Brunei', flag:'🇧🇳', currency:'BND', fx:1.30, period:'2026',
+    bands:bands([],[0]), rule:'Brunei does not levy personal income tax on individuals. Payroll contributions can still apply.',
+    source:pwc('brunei-darussalam') },
+  { id:'TL', name:'Timor-Leste', flag:'🇹🇱', currency:'USD', fx:1, period:'Monthly wage tax',
+    bands:bands([500],[0,10]), monthly:true,
+    rule:'The first US$500 of monthly taxable wages is exempt. Annual scenarios assume a full year of regular pay and the entire bonus in one month.',
+    source:'https://attl.gov.tl/wage-income-tax/' }
+]
+
+const familyReliefs = {
+  SG: {
+    source:'https://www.iras.gov.sg/media/docs/default-source/uploadedfiles/pdf/4a-quick-guide-for-e-filers-2.pdf#page=10',
+    fields:[
+      { id:'spouse', label:'Claim eligible spouse relief', amount:2000, max:1, toggle:true },
+      { id:'children', label:'Qualifying children with full relief', amount:4000, max:20 },
+      { id:'liveInParents', label:'Qualifying parents living with you', amount:9000, max:2 },
+      { id:'otherParents', label:'Qualifying parents living separately', amount:5500, max:2 }
+    ],
+    help:'Enter only full claims. You may claim relief for up to two parents total. Enter your share of any split claim under additional deductions.'
+  },
+  ID: {
+    source:'https://taxsummaries.pwc.com/indonesia/individual/deductions',
+    fields:[
+      { id:'married', label:'Claim eligible married PTKP allowance', amount:4500000, max:1, toggle:true },
+      { id:'dependants', label:'Qualifying dependants', amount:4500000, max:3 }
+    ],
+    help:'Uses the married allowance and the standard PTKP cap of three dependants. Combined spouse-income assessment requires a separate calculation.'
+  },
+  MY: {
+    source:'https://www.hasil.gov.my/wp-content/uploads/Pelepasan-Cukai-TT2026.pdf',
+    fields:[
+      { id:'spouse', label:'Claim eligible spouse deduction', amount:4000, max:1, toggle:true },
+      { id:'children', label:'Qualifying unmarried children under 18', amount:2000, max:20 }
+    ],
+    help:'Child relief assumes a full claim. Enter other eligible reliefs manually. Any separate spouse tax rebate requires its own eligibility check.'
+  },
+  VN: {
+    source:'https://taxsummaries.pwc.com/vietnam/individual/deductions',
+    fields:[
+      { id:'months', label:'Total eligible dependant months', amount:6200000, max:240 }
+    ],
+    help:'Add the eligible months across all registered dependants. Two dependants eligible for all 12 months would total 24.'
   }
 }
 
-/* ================= SINGAPORE ================= */
-const SG_BANDS = [
-  [0, 0, 0], [20000, 2, 0], [30000, 3.5, 200], [40000, 7, 550], [80000, 11.5, 3350],
-  [120000, 15, 7950], [160000, 18, 13950], [200000, 19, 21150], [240000, 19.5, 28750],
-  [280000, 20, 36550], [320000, 22, 44550], [500000, 23, 84150], [1000000, 24, 199150],
-];
-const SG_CPF = {
-  2027: { ceiling: 8000, rates: { below55: 20, '55_59': 18, '60_64': 12.5, '65_69': 7.5, '70plus': 5 } },
-  2026: { ceiling: 7400, rates: { below55: 20, '55_59': 17, '60_64': 11.5, '65_69': 7.5, '70plus': 5 } },
-};
-const SG_REBATE = { 2026: [60, 200], 2027: null };
-const SG_EIR = { below55: 1000, '55_59': 6000, '60_64': 8000, '65_69': 8000, '70plus': 8000 };
-const SG_CPF_CAP = 37740;
-
-function sgResidentTax(ci) {
-  let tax = 0, marginal = 0;
-  const rows = [];
-  for (let i = 0; i < SG_BANDS.length; i++) {
-    const [lo, rate, cum] = SG_BANDS[i];
-    const hi = i + 1 < SG_BANDS.length ? SG_BANDS[i + 1][0] : Infinity;
-    if (ci <= lo) break;
-    const slice = Math.min(ci, hi) - lo;
-    const t = slice * rate / 100;
-    tax = cum + t; marginal = rate;
-    rows.push([`First ${fmtSG(Math.min(ci, hi))}`, rate + '%', fmtSG(cum + t)]);
-  }
-  return { tax, marginal, rows };
+function familyDeduction(countryId, values) {
+  const fields = familyReliefs[countryId]?.fields ?? []
+  return fields.reduce((deduction, field) => {
+    const count = Math.min(field.max, Math.max(0, Math.trunc(values[field.id]) || 0))
+    return deduction + count * field.amount
+  }, 0)
 }
 
-function computeSG() {
-  const ya = Number($('sg-ya').value), res = $('sg-res').value, age = $('sg-age').value;
-  const payCpf = $('sg-cpf').value === 'yes';
-  const salary = Math.max(0, Number($('sg-salary').value) || 0);
-  const bonus = Math.max(0, Number($('sg-bonus').value) || 0);
-  const months = Math.min(12, Math.max(1, Number($('sg-months').value) || 12));
-  const otherInc = Math.max(0, Number($('sg-other').value) || 0);
-  const otherRel = Math.max(0, Number($('sg-reliefs').value) || 0);
-  const employment = salary * months + bonus;
-  const totalIncome = employment + otherInc;
-  if (totalIncome <= 0) { $('sg-result').style.display = 'none'; return; }
-
-  // CPF relief requires BOTH tax residency AND actual CPF contributions (Citizen/PR)
-  let cpfRelief = 0, cpfCash = 0;
-  if (res === 'resident' && payCpf) {
-    const c = SG_CPF[ya];
-    const cpfBase = Math.min(salary, c.ceiling) * months + Math.min(bonus, Math.max(0, 102000 - Math.min(salary, c.ceiling) * months));
-    cpfCash = cpfBase * c.rates[age] / 100;          // actual cash outlay
-    cpfRelief = Math.min(cpfCash, SG_CPF_CAP);        // relief capped
-  }
-  const eirRelief = res === 'resident' ? Math.min(SG_EIR[age], employment) : 0;
-  const depRelief = res === 'resident'
-    ? Number($('sg-spouse').value) + Math.max(0, Number($('sg-children').value) || 0) * 4000
-      + Math.max(0, Number($('sg-parStaying').value) || 0) * 9000
-      + Math.max(0, Number($('sg-parNot').value) || 0) * 5500
-    : 0;
-  const appliedOther = Math.min(otherRel, Math.max(0, totalIncome - cpfRelief - eirRelief - depRelief));
-
-  let net, gross, rebate = 0, chargeable, breakdown = [], marginal = 0;
-  if (res === 'resident') {
-    chargeable = Math.max(0, totalIncome - cpfRelief - eirRelief - depRelief - appliedOther);
-    const r = sgResidentTax(chargeable);
-    gross = r.tax; marginal = r.marginal; breakdown = r.rows;
-    if (SG_REBATE[ya]) rebate = Math.min(gross * SG_REBATE[ya][0] / 100, SG_REBATE[ya][1]);
-    net = Math.max(0, gross - rebate);
-  } else {
-    const progEmp = sgResidentTax(employment);
-    const flat = employment * 0.15;
-    const useFlat = flat >= progEmp.tax;
-    const taxEmploy = useFlat ? flat : progEmp.tax;
-    const taxOther = otherInc * 0.24;
-    net = taxEmploy + taxOther; gross = net; chargeable = totalIncome;
-    marginal = useFlat ? 15 : progEmp.marginal;
-    breakdown = [...(useFlat ? [['Employment (flat rate)', '15%', fmtSG(flat)]] : progEmp.rows),
-      ...(otherInc ? [['Other income (flat)', '24%', fmtSG(taxOther)]] : [])];
-  }
-
-  $('sg-netTax').textContent = fmtSG(net);
-  $('sg-netLabel').textContent = `estimated tax payable (YA ${ya}, ${res === 'resident' ? 'resident' : 'non-resident'}${payCpf && res === 'resident' ? ', CPF' : res === 'resident' ? ', no CPF' : ''})`;
-  $('sg-income').textContent = fmtSG(totalIncome);
-  $('sg-cpfRelief').textContent = fmtSG(cpfRelief);
-  $('sg-eirRelief').textContent = fmtSG(eirRelief);
-  $('sg-famRelief').textContent = fmtSG(depRelief + appliedOther);
-  $('sg-chargeable').textContent = fmtSG(chargeable);
-  $('sg-grossTax').textContent = fmtSG(gross);
-  $('sg-rebateRow').style.display = rebate > 0 ? '' : 'none';
-  $('sg-rebate').textContent = '−' + fmtSG(rebate);
-  $('sg-effRate').textContent = (net / totalIncome * 100).toFixed(1) + '%';
-  $('sg-margRate').textContent = marginal.toFixed(1) + '%';
-  $('sg-monthlyNet').textContent = fmtSG(months > 0 ? (totalIncome - cpfCash - net) / 12 : 0);
-  $('sg-brackets').innerHTML = breakdown.map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('');
-  $('sg-result').style.display = '';
+function calculate(country, salary, bonus, extraDeduction = 0, baseline = true, family = 0) {
+  const gross = salary + bonus
+  const standard = baseline ? Math.min(gross, country.allowance?.(gross) ?? 0) : 0
+  const deduction = Math.min(gross, country.reliefCap ?? Infinity, standard + family + extraDeduction)
+  const taxable = country.roundTo
+    ? Math.floor((gross - deduction) / country.roundTo) * country.roundTo
+    : gross - deduction
+  const exempt = country.grossExempt != null && gross <= country.grossExempt
+  const ordinaryMonth = (salary - Math.min(salary, deduction)) / 12
+  const bonusMonth = ordinaryMonth + bonus - Math.max(0, deduction - salary)
+  const parts = country.monthly ? [[ordinaryMonth,11],[bonusMonth,1]] : [[taxable,1]]
+  let lower = 0
+  const rows = country.bands.map(({limit,rate}) => {
+    const slice = parts.reduce((sum,[amount,months]) => sum + Math.max(0,Math.min(amount,limit) - lower) * months,0)
+    const row = { lower, limit, rate, slice, tax:exempt ? 0 : slice * rate / 100 }
+    lower = limit
+    return row
+  })
+  const beforeRebate = rows.reduce((sum,row) => sum + row.tax,0)
+  const rebate = baseline ? Math.min(beforeRebate,country.rebate?.(taxable) ?? 0) : 0
+  const tax = Math.round((beforeRebate - rebate) * 100) / 100
+  const marginalBase = country.monthly ? bonusMonth : taxable
+  const marginal = exempt ? 0 : country.bands.find(band => marginalBase < band.limit).rate
+  const standardApplied = Math.min(standard,deduction)
+  const familyApplied = Math.min(family,deduction - standardApplied)
+  return { gross, standard:standardApplied, family:familyApplied, deduction, taxable, tax, rebate, marginal, rows, exempt, effective:gross ? tax / gross * 100 : 0, after:gross - tax }
 }
 
-/* ================= INDONESIA ================= */
-const ID_BANDS = [ [0, 5, 0], [60000000, 15, 0], [250000000, 25, 31500000], [500000000, 30, 94000000], [5000000000, 35, 1444500000] ];
-
-function idTax(pkp) {
-  let tax = 0, marginal = 0;
-  const rows = [];
-  for (let i = 0; i < ID_BANDS.length; i++) {
-    const [lo, rate, cum] = ID_BANDS[i];
-    const hi = i + 1 < ID_BANDS.length ? ID_BANDS[i + 1][0] : Infinity;
-    if (pkp <= lo) break;
-    const slice = Math.min(pkp, hi) - lo;
-    const t = slice * rate / 100;
-    tax = cum + t; marginal = rate;
-    rows.push([`s.d. ${fmtID(Math.min(pkp, hi))}`, rate + '%', fmtID(cum + t)]);
-  }
-  return { tax, marginal, rows };
+const el = id => document.getElementById(id)
+const number = (amount, digits = 0) => new Intl.NumberFormat('en-SG', { maximumFractionDigits:digits }).format(amount)
+const money = (amount, currency, digits = 2) => currency + ' ' + number(amount,digits)
+const pct = (amount, digits = 1) => number(amount,digits) + '%'
+const usdRates = Object.fromEntries(countries.map(country => [country.currency,country.fx]))
+const currencyOptions = ['SGD','USD',...Object.keys(usdRates).filter(code => !['SGD','USD'].includes(code)).sort()]
+const deductions = new Map()
+const familyValues = new Map()
+let rates = { ...usdRates }
+let salaryPeriod = 1
+let selected = 'SG'
+let view = 'after'
+let results = []
+let formatInput = input => {
+  const value = parseAmount(input)
+  if (value !== null) input.value = number(value,8)
 }
 
-function computeID() {
-  const salary = Math.max(0, Number($('id-salary').value) || 0);
-  const thr = Math.max(0, Number($('id-thr').value) || 0);
-  const lain = Math.max(0, Number($('id-lain').value) || 0);
-  const status = ($('id-married').value === 'yes' ? 10 : 0) + Math.min(3, Math.max(0, Number($('id-deps').value) || 0));
-  const married = status >= 10;
-  const deps = status % 10;
-  const gross = salary * 12 + thr;
-  if (gross <= 0 && lain <= 0) { $('id-result').style.display = 'none'; return; }
-
-  const biayaJabatan = Math.min(gross * 0.05, 6000000);
-  const jpRaw = ($('id-jp').value || '').trim();
-  let jp = jpRaw === '' ? salary * 0.02 * 12 : Math.max(0, Number(jpRaw) || 0);
-  jp = Math.min(jp, gross);
-  const neto = Math.max(0, gross - biayaJabatan - jp) + lain;
-  const ptkp = 54000000 + (married ? 4500000 : 0) + deps * 4500000;
-  const pkp = Math.max(0, Math.floor((neto - ptkp) / 1000) * 1000);
-  const r = idTax(pkp);
-
-  $('id-netTax').textContent = fmtID(r.tax);
-  $('id-gross').textContent = fmtID(gross + lain);
-  $('id-biayaJabatan').textContent = '−' + fmtID(biayaJabatan);
-  $('id-jpOut').textContent = '−' + fmtID(jp);
-  $('id-ptkp').textContent = fmtID(ptkp);
-  $('id-pkp').textContent = fmtID(pkp);
-  $('id-effRate').textContent = pkp > 0 ? (r.tax / pkp * 100).toFixed(1) + '%' : '0%';
-  $('id-margRate').textContent = r.marginal.toFixed(1) + '%';
-  $('id-monthlyNet').textContent = fmtID((gross - jp - r.tax) / 12);
-  $('id-brackets').innerHTML = r.rows.map(x => `<tr><td>${x[0]}</td><td>${x[1]}</td><td>${x[2]}</td></tr>`).join('');
-  $('id-result').style.display = '';
+function parseAmount(input) {
+  const raw = input.value.trim().replaceAll(',','')
+  const value = Number(raw)
+  const valid = /^(?:\d+(?:\.\d*)?|\.\d+)?$/.test(raw) && Number.isFinite(value) && value <= 1e14
+  input.setAttribute('aria-invalid', String(!valid))
+  return valid ? value : null
 }
 
-
-/* ================= MALAYSIA ================= */
-const MY_BANDS = [ [0, 0, 0], [5000, 1, 0], [20000, 3, 150], [35000, 6, 600], [50000, 11, 1500], [70000, 19, 3700], [100000, 25, 9400], [400000, 26, 84400], [600000, 28, 136400], [2000000, 30, 528400] ];
-const fmtMY = n => 'RM' + Number(n).toLocaleString('en-MY', { maximumFractionDigits: 0 });
-
-function myTax(ci) {
-  let tax = 0, marginal = 0;
-  const rows = [];
-  for (let i = 0; i < MY_BANDS.length; i++) {
-    const [lo, rate, cum] = MY_BANDS[i];
-    const hi = i + 1 < MY_BANDS.length ? MY_BANDS[i + 1][0] : Infinity;
-    if (ci <= lo) break;
-    const slice = Math.min(ci, hi) - lo;
-    const t = slice * rate / 100;
-    tax = cum + t; marginal = rate;
-    rows.push([`First ${fmtMY(Math.min(ci, hi))}`, rate + '%', fmtMY(cum + t)]);
-  }
-  return { tax, marginal, rows };
+function syncControls() {
+  el('annual').setAttribute('aria-pressed',salaryPeriod === 1)
+  el('monthly').setAttribute('aria-pressed',salaryPeriod === 12)
+  el('salary-label').textContent = salaryPeriod === 1 ? 'Annual salary' : 'Monthly salary'
+  el('after-view').setAttribute('aria-pressed',view === 'after')
+  el('tax-view').setAttribute('aria-pressed',view === 'tax')
+  document.querySelectorAll('.currency-label').forEach(label => { label.textContent = el('currency').value })
 }
 
-function computeMY() {
-  const res = $('my-res').value, age = $('my-age').value;
-  const salary = Math.max(0, Number($('my-salary').value) || 0);
-  const bonus = Math.max(0, Number($('my-bonus').value) || 0);
-  const months = Math.min(12, Math.max(1, Number($('my-months').value) || 12));
-  const otherRel = Math.max(0, Number($('my-reliefs').value) || 0);
-  const income = salary * months + bonus;
-  if (income <= 0) { $('my-result').style.display = 'none'; return; }
+function update() {
+  syncControls()
+  const salary = parseAmount(el('salary'))
+  const bonus = parseAmount(el('bonus'))
+  const invalid = salary === null || bonus === null
+  el('input-error').hidden = !invalid
+  el('input-error').textContent = invalid ? 'Enter non-negative amounts up to 100 trillion. Results show your last valid scenario.' : ''
+  if (invalid) return
 
-  let net, chargeable, breakdown = [], marginal = 0, gross, rebate = 0, epfCash = 0;
-  if (res === 'resident') {
-    const rate = age === '60plus' ? 5.5 : 11;
-    epfCash = income * rate / 100;
-    const epfRelief = Math.min(epfCash, 4000);
-    const indRelief = 9000;
-    const appliedOther = Math.min(otherRel, Math.max(0, income - indRelief - epfRelief));
-    chargeable = Math.max(0, income - indRelief - epfRelief - appliedOther);
-    const r = myTax(chargeable);
-    net = r.tax; marginal = r.marginal; breakdown = r.rows; gross = net;
-    if (chargeable <= 35000 && net > 0) { rebate = 400; net = Math.max(0, net - 400); }
-    $('my-indRelief').textContent = fmtMY(indRelief);
-    $('my-epfRelief').textContent = fmtMY(epfRelief);
-    $('my-otherRelief').textContent = fmtMY(appliedOther);
-    $('my-rebateRow').style.display = rebate > 0 ? '' : 'none';
-    $('my-rebate').textContent = '−' + fmtMY(rebate);
-  } else {
-    net = income * 0.30; gross = net; chargeable = income; marginal = 30;
-    breakdown = [['Employment + other (flat)', '30%', fmtMY(net)]];
-    $('my-indRelief').textContent = fmtMY(0);
-    $('my-epfRelief').textContent = fmtMY(0);
-    $('my-otherRelief').textContent = fmtMY(0);
-    $('my-rebateRow').style.display = 'none';
-  }
-
-  $('my-netTax').textContent = fmtMY(net);
-  $('my-netLabel').textContent = `estimated tax payable (${res === 'resident' ? 'resident' : 'non-resident'})`;
-  $('my-income').textContent = fmtMY(income);
-  $('my-chargeable').textContent = fmtMY(chargeable);
-  $('my-effRate').textContent = (net / income * 100).toFixed(1) + '%';
-  $('my-margRate').textContent = marginal.toFixed(1) + '%';
-  $('my-monthlyNet').textContent = fmtMY(months > 0 ? (income - epfCash - net) / 12 : 0);
-  $('my-brackets').innerHTML = breakdown.map(x => `<tr><td>${x[0]}</td><td>${x[1]}</td><td>${x[2]}</td></tr>`).join('');
-  $('my-result').style.display = '';
-}
-
-
-/* ================= COMPARE ================= */
-const CMP_FALLBACK = { SGD: 1.281547, IDR: 18097.90284, MYR: 4.0559, USD: 1, EUR: 0.895793, GBP: 0.747473, JPY: 158.318418, AUD: 1.535, CNY: 7.09, HKD: 7.78 };
-const CMP_LIST = ['SGD','USD','IDR','MYR','EUR','GBP','JPY','AUD','CNY','HKD'];
-let cmpRates = null, cmpRateDate = null;
-for (const sel of ['cmp-cur', 'cmp-disp']) {
-  $(sel).innerHTML = CMP_LIST.map(c => `<option ${c === 'SGD' ? 'selected' : ''}>${c}</option>`).join('');
-}
-async function cmpLoadFx() {
-  try {
-    const r = await fetch('https://open.er-api.com/v6/latest/USD');
-    const j = await r.json();
-    if (j && j.rates) {
-      cmpRates = {}; for (const c of CMP_LIST) cmpRates[c] = j.rates[c];
-      cmpRateDate = new Date(j.time_last_update_utc).toISOString().slice(0, 10);
+  const inputRate = rates[el('currency').value]
+  const outputRate = rates[el('display').value]
+  results = countries.map(country => {
+    const multiplier = rates[country.currency] / inputRate
+    return {
+      country, output: outputRate / rates[country.currency],
+      ...calculate(
+        country, salary * salaryPeriod * multiplier, bonus * multiplier,
+        deductions.get(country.id) ?? 0, el('baseline').checked,
+        familyDeduction(country.id, familyValues.get(country.id) ?? {})
+      )
     }
-  } catch {}
-  if (!cmpRates) { cmpRates = { ...CMP_FALLBACK }; cmpRateDate = '2026-11-08'; }
-  $('cmp-fxnote').textContent = 'FX: open.er-api.com' + (cmpRateDate === '2026-11-08' ? ' (offline snapshot)' : ' · ' + cmpRateDate);
-}
-function toUSD(amount, cur) { return amount / cmpRates[cur]; }
-function fromUSD(usd, cur) { return usd * cmpRates[cur]; }
-const cmpFmt = (n, cur) => (cur === 'IDR' ? 'Rp' : cur === 'SGD' ? 'S$' : cur === 'MYR' ? 'RM' : cur + ' ') + Math.round(n).toLocaleString('en-SG');
-
-function cmpTaxFor(country, annualLocal, opts) {
-  // returns { tax, savings, eff } in local currency; standard single resident defaults
-  if (country === 'SG') {
-    const cpf = opts.sgCpf === 'no' ? 0 : annualLocal * 0.20;
-    const chargeable = Math.max(0, annualLocal - Math.min(cpf, SG_CPF_CAP) - SG_EIR.below55);
-    const t = sgResidentTax(chargeable).tax;
-    return { tax: t, savings: cpf, eff: annualLocal > 0 ? t / annualLocal * 100 : 0 };
-  }
-  if (country === 'ID') {
-    const bj = Math.min(annualLocal * 0.05, 6000000);
-    const jp = annualLocal * 0.02;
-    const status = opts.idStatus; const married = status >= 10, deps = status % 10;
-    const ptkp = 54000000 + (married ? 4500000 : 0) + deps * 4500000;
-    const pkp = Math.max(0, Math.floor((Math.max(0, annualLocal - bj - jp) - ptkp) / 1000) * 1000);
-    const t = idTax(pkp).tax;
-    return { tax: t, savings: jp, eff: annualLocal > 0 ? t / annualLocal * 100 : 0 };
-  }
-  if (country === 'MY') {
-    const epf = annualLocal * 0.11;
-    const chargeable = Math.max(0, annualLocal - 9000 - Math.min(epf, 4000));
-    let t = myTax(chargeable).tax;
-    if (chargeable <= 35000 && t > 0) t = Math.max(0, t - 400);
-    return { tax: t, savings: epf, eff: annualLocal > 0 ? t / annualLocal * 100 : 0 };
-  }
+  })
+  renderComparison()
+  renderDetail()
 }
 
-function computeCMP() {
-  if (!cmpRates) return;
-  const salary = Math.max(0, Number($('cmp-salary').value) || 0);
-  const bonus = Math.max(0, Number($('cmp-bonus').value) || 0);
-  const period = $('cmp-period').value;
-  const cur = $('cmp-cur').value, disp = $('cmp-disp').value;
-  $('cmp-salary-label').textContent = (period === 'yr' ? 'Yearly salary' : 'Monthly salary');
-  $('cmp-salary').placeholder = (period === 'yr' ? 'e.g. 60000' : 'e.g. 5000');
-  if (salary + bonus <= 0) { $('cmp-result').style.display = 'none'; return; }
-  const annualUSD = toUSD(salary * (period === 'yr' ? 1 : 12) + bonus, cur);
-  const opts = { sgCpf: $('cmp-sgcpf').value, idStatus: ($('cmp-idmarried').value === 'yes' ? 10 : 0) + Math.min(3, Math.max(0, Number($('cmp-iddeps').value) || 0)) };
-  const rows = [];
-  const toDisp = (n, localCur) => toUSD(n, localCur) * cmpRates[disp];
-  for (const [code, name, localCur] of [['SG', 'SG', 'SGD'], ['ID', 'ID', 'IDR'], ['MY', 'MY', 'MYR']]) {
-    const annualLocal = fromUSD(annualUSD, localCur);
-    const r = cmpTaxFor(code, annualLocal, opts);
-    rows.push({ country: name, dispIncome: toDisp(annualLocal, localCur), dispTax: toDisp(r.tax, localCur), dispSavings: toDisp(r.savings, localCur), eff: r.eff, dispTH: (annualUSD - toUSD(r.tax + r.savings, localCur)) / 12 });
-  }
-  rows.sort((a, b) => b.dispTH - a.dispTH);
-  $('cmp-table').querySelector('thead tr').innerHTML =
-    `<th>Country</th><th>Income /yr (${disp})</th><th>Tax /yr (${disp})</th><th>Eff.</th><th>CPF/EPF /yr (${disp})</th><th>Take-home /mo (${disp})</th>`;
-  const tbody = $('cmp-table').querySelector('tbody');
-  tbody.innerHTML = rows.map(r =>
-    `<tr><td>${r.country}</td><td>${cmpFmt(r.dispIncome, disp)}</td><td>${cmpFmt(r.dispTax, disp)}</td><td>${r.eff.toFixed(1)}%</td><td>${cmpFmt(r.dispSavings, disp)}</td><td><b>${cmpFmt(r.dispTH, disp)}</b></td></tr>`
-  ).join('');
-  $('cmp-result').style.display = '';
+function renderComparison() {
+  const ranked = [...results].sort((a,b) => {
+    const difference = a.effective - b.effective
+    const order = view === 'after' ? difference : -difference
+    return order || a.country.name.localeCompare(b.country.name)
+  })
+  const display = el('display').value
+  el('comparison-description').textContent = 'Annual amounts in ' + display + ' · All 11 countries'
+  const key = el('chart-key')
+  key.firstElementChild.hidden = view === 'tax'
+  const maxTax = Math.max(...results.map(result => result.effective), 1)
+  el('results').innerHTML = ranked.map(result => {
+    const { country, effective, gross } = result
+    const afterWidth = gross > 0 && view === 'after' ? 100 - effective : 0
+    const taxWidth = view === 'after' ? effective : effective / maxTax * 100
+    const value = number(result[view] * result.output, 0)
+    const rate = pct(effective,2)
+    return '<button class="country-row" type="button" data-country="' + country.id + '" aria-current="' + (country.id === selected) + '" aria-label="' + country.name + ', ' + display + ' ' + value + (view === 'after' ? ' after income tax, ' : ' income tax owed, ') + rate + ' effective tax. View calculation.">' +
+      '<span class="country-name"><span class="flag" aria-hidden="true">' + country.flag + '</span>' + country.name + '</span>' +
+      '<span class="bar" aria-hidden="true"><i style="width:' + afterWidth + '%"></i><i style="width:' + taxWidth + '%"></i></span>' +
+      '<span class="row-value">' + value + '</span><span class="row-rate">' + rate + '</span></button>'
+  }).join('')
 }
 
-/* ================= wiring ================= */
-['sg-ya','sg-res','sg-cpf','sg-age','sg-months','sg-salary','sg-bonus','sg-other','sg-reliefs','sg-spouse','sg-children','sg-parStaying','sg-parNot'].forEach(id => {
-  $(id).addEventListener('input', computeSG); $(id).addEventListener('change', computeSG);
-});
-['id-salary','id-thr','id-married','id-deps','id-jp','id-lain'].forEach(id => {
-  $(id).addEventListener('input', computeID); $(id).addEventListener('change', computeID);
-});
-['my-res','my-age','my-salary','my-bonus','my-months','my-reliefs'].forEach(id => {
-  $(id).addEventListener('input', computeMY); $(id).addEventListener('change', computeMY);
-});
-['cmp-salary','cmp-bonus','cmp-period','cmp-cur','cmp-disp','cmp-sgcpf','cmp-idmarried','cmp-iddeps'].forEach(id => {
-  $(id).addEventListener('input', computeCMP); $(id).addEventListener('change', computeCMP);
-});
-cmpLoadFx().then(() => computeCMP());
+function renderDetail() {
+  const result = results.find(item => item.country.id === selected)
+  if (!result) return
+  const { country } = result
+  const digits = ['KHR','LAK','MMK','VND','IDR'].includes(country.currency) ? 0 : 2
+  const amount = value => money(value,country.currency,digits)
+  el('country-heading').textContent = country.flag + ' ' + country.name
+  el('tax-period').textContent = country.period + ' · ' + country.currency
+  el('country-source').href = country.source
+  el('local-currency').textContent = country.currency
+  el('rule').textContent = country.rule + (result.exempt ? ' The salary exemption applies to this scenario.' : '')
+  el('metrics').innerHTML = [
+    ['Annual income tax',amount(result.tax)],['Income after tax',amount(result.after)],
+    ['Effective tax rate',pct(result.effective,2)], [country.monthly ? 'Bonus-month marginal rate' : 'Marginal bracket rate',pct(result.marginal)]
+  ].map(([label,value]) => '<div class="metric"><span>' + label + '</span><strong>' + value + '</strong></div>').join('')
+  el('income-detail').innerHTML = [
+    ['Gross annual income',result.gross],['Baseline deductions applied',result.standard],
+    ...(familyReliefs[country.id] ? [['Family reliefs applied',result.family]] : []),
+    ['Extra deductions applied',result.deduction - result.standard - result.family],
+    ['Annual taxable income',result.taxable],...(result.rebate ? [['Tax rebate',result.rebate]] : [])
+  ].map(([label,value]) => '<div><dt>' + label + '</dt><dd>' + amount(value) + '</dd></div>').join('')
+  el('bracket-caption').textContent = country.monthly
+    ? 'Monthly bands in ' + country.currency + '. Income and tax columns show annual totals.'
+    : 'Annual bands in ' + country.currency + (result.rebate ? ' before the rebate.' : '.')
+  el('band-rows').innerHTML = result.rows.map(row => {
+    const from = number(row.lower)
+    const range = Number.isFinite(row.limit) ? from + ' – ' + number(row.limit) : (row.lower ? 'Above ' + from : 'All income')
+    return '<tr class="' + (row.slice > 0 ? 'active-band' : '') + '"><td>' + range + '</td><td>' + pct(row.rate) + '</td><td>' + number(row.slice,digits) + '</td><td>' + number(row.tax,digits) + '</td></tr>'
+  }).join('')
+}
+
+function renderFamilyFields() {
+  const config = familyReliefs[selected]
+  el('family').hidden = !config
+  if (!config) return
+
+  const values = familyValues.get(selected) ?? {}
+  el('family-fields').innerHTML = config.fields.map(field => {
+    const id = 'family-' + field.id
+    const label = '<label for="' + id + '">' + field.label + '</label>'
+    const attributes = field.toggle
+      ? 'type="checkbox"' + (values[field.id] ? ' checked' : '')
+      : 'type="number" min="0" step="1" max="' + field.max + '" value="' + (values[field.id] ?? 0) + '"'
+    return '<div class="field">' + label + '<input id="' + id + '" data-field="' + field.id + '" ' + attributes + '></div>'
+  }).join('')
+  el('family-help').textContent = config.help
+  el('family-source').href = config.source
+}
+
+el('family-fields').addEventListener('input',event => {
+  const field = event.target
+  if (!field.dataset.field) return
+  const values = { ...familyValues.get(selected) }
+  values[field.dataset.field] = field.type === 'checkbox'
+    ? Number(field.checked)
+    : Math.min(Number(field.max), Math.max(0, Math.trunc(field.valueAsNumber) || 0))
+  if (selected === 'SG' && ['liveInParents','otherParents'].includes(field.dataset.field)) {
+    const other = field.dataset.field === 'liveInParents' ? 'otherParents' : 'liveInParents'
+    values[other] = Math.min(values[other] ?? 0, 2 - values[field.dataset.field])
+    el('family-' + other).value = values[other]
+  }
+  if (field.type === 'number' && field.value !== '' && Number(field.value) !== values[field.dataset.field]) {
+    field.value = values[field.dataset.field]
+  }
+  familyValues.set(selected,values)
+  update()
+})
+
+for (const select of [el('currency'),el('display')]) {
+  select.replaceChildren(...currencyOptions.map(code => new Option(code,code)))
+  select.value = 'SGD'
+}
+el('sources').innerHTML = countries.map(country =>
+  '<a href="' + country.source + '" target="_blank" rel="noopener">' + country.name + '</a>' +
+  (country.supplemental ? '<a href="' + country.supplemental + '" target="_blank" rel="noopener">Myanmar salary exemption</a>' : '')
+).join('')
+for (const [id,period] of [['annual',1],['monthly',12]]) {
+  el(id).addEventListener('click', () => {
+    if (salaryPeriod === period) return
+    const current = parseAmount(el('salary'))
+    if (current !== null) el('salary').value = number(current * salaryPeriod / period,8)
+    salaryPeriod = period
+    update()
+  })
+}
+for (const [id,mode] of [['after-view','after'],['tax-view','tax']]) {
+  el(id).addEventListener('click', () => { view = mode; update() })
+}
+el('scenario').addEventListener('submit', event => event.preventDefault())
+el('scenario').addEventListener('input',update)
+for (const id of ['salary','bonus','deduction']) {
+  el(id).addEventListener('blur',() => formatInput(el(id)))
+}
+el('deduction').addEventListener('input',event => {
+  const value = parseAmount(event.target)
+  el('deduction-error').hidden = value !== null
+  el('deduction-error').textContent = 'Enter a non-negative amount up to 100 trillion.'
+  if (value === null) return
+  deductions.set(selected,value)
+  update()
+})
+el('results').addEventListener('click',event => {
+  const row = event.target.closest('[data-country]')
+  if (!row) return
+  selected = row.dataset.country
+  el('deduction').value = number(deductions.get(selected) ?? 0,8)
+  el('deduction').setAttribute('aria-invalid','false')
+  el('deduction-error').hidden = true
+  el('results').querySelectorAll('button').forEach(button => {
+    button.setAttribute('aria-current',button === row)
+  })
+  renderFamilyFields()
+  renderDetail()
+  el('detail').scrollIntoView({block:'start'})
+})
+el('reset').addEventListener('click',() => {
+  el('scenario').reset()
+  el('currency').value = 'SGD'
+  el('display').value = 'SGD'
+  el('deduction').value = '0'
+  el('deduction').setAttribute('aria-invalid','false')
+  el('deduction-error').hidden = true
+  rates = { ...usdRates }
+  salaryPeriod = 1
+  view = 'after'
+  selected = 'SG'
+  deductions.clear()
+  familyValues.clear()
+  el('family').open = false
+  renderFamilyFields()
+  update()
+})
+function populateFx(values) {
+  el('fx-fields').innerHTML = currencyOptions.map(code =>
+    '<div class="field"><label for="fx-' + code + '">' + code + '</label><input type="number" min="0.000001" max="100000000" step="any" required id="fx-' + code + '" value="' + values[code] + '"' + (code === 'USD' ? ' readonly' : '') + '></div>'
+  ).join('')
+}
+el('fx-open').addEventListener('click',() => {
+  populateFx(rates)
+  el('fx-dialog').showModal()
+})
+el('fx-close').addEventListener('click',() => el('fx-dialog').close())
+el('fx-default').addEventListener('click',() => populateFx(usdRates))
+el('fx-form').addEventListener('submit',event => {
+  event.preventDefault()
+  rates = Object.fromEntries(currencyOptions.map(code => [code,el('fx-' + code).valueAsNumber]))
+  el('fx-dialog').close()
+  update()
+})
+renderFamilyFields()
+update()
+
+})();
+</script>
+<script>
+if ('serviceWorker' in navigator && window.isSecureContext) {
+  navigator.serviceWorker.register('./sw.js').catch(error => {
+    console.warn('Offline setup failed', error)
+  })
+}
 </script>
 </body>
 </html>
