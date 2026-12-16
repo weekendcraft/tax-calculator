@@ -154,16 +154,70 @@ dialog p { margin-top:8px; color:var(--muted) }
 .fx-actions button { display:block; text-align:center; }
 .fx-actions button:disabled { cursor:wait; opacity:.6; }
 
-.personal-settings { margin:0 0 20px; padding:12px; border:1px solid var(--line); border-radius:10px; }
-.personal-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; margin-top:10px; }
-.personal-settings label { display:block; margin-bottom:4px; font-size:.9rem; font-weight:700; }
-.personal-settings select, .personal-settings input { width:100%; min-width:0; }
+.personal-settings { margin-top:16px; padding-top:14px; border-top:1px solid var(--line); }
+.personal-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; margin-top:10px; align-items:end; }
+.personal-grid > div:last-child { grid-column:1 / -1; }
+.personal-settings label, .spouse-settings label { display:block; margin-bottom:4px; font-size:.9rem; font-weight:700; }
+.personal-settings select, .personal-settings input, .spouse-settings select { width:100%; min-width:0; }
 .personal-settings input { border-radius:9px; padding:8px 10px; background:#f8faf9; border:1px solid #d9e4de; color:var(--ink); }
-.personal-settings p { margin-top:5px; }
-.personal-settings a { font-size:.82rem; }
-#spouse-settings { border-top:1px solid var(--line); margin-top:12px; padding-top:12px; }
-@media (max-width:600px) {
+.personal-settings p, .spouse-settings p { margin-top:5px; }
+.spouse-settings { margin-top:14px; padding:9px 11px; border:1px solid var(--line); border-radius:10px; }
+.spouse-settings a { font-size:.82rem; }
+@media (max-width:340px) {
   .personal-grid { grid-template-columns:1fr; }
+}
+
+.reverse-grid { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:16px; align-items:start; }
+.reverse-grid .small { margin-top:6px; }
+.reverse-result { margin-top:14px; background:#edf5f0; border-radius:10px; padding:10px 13px; }
+.reverse-result span, .reverse-result strong { display:block; }
+.reverse-result strong { font-size:1.4rem; letter-spacing:-.04em; overflow-wrap:anywhere; }
+.reverse-result p { margin-top:3px; }
+@media (max-width:600px) { .reverse-grid { grid-template-columns:1fr; gap:0; } }
+
+
+.calculator-tabs { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin-top:24px; margin-bottom:24px; padding:5px; border:1px solid var(--line); border-radius:14px; background:#e4ece8; }
+.calculator-tabs + .workspace { margin-top:0; }
+.calculator-tabs button { min-height:54px; border:0; background:transparent; border-radius:10px; padding:10px 14px; text-align:center; font-weight:750; font-size:clamp(.9rem,2.2vw,1.1rem); }
+.calculator-tabs button:not([aria-selected="true"]):hover { background:#f8fbf9; }
+.calculator-tabs button[aria-selected="true"] { background:var(--navy); color:#fff; }
+.calculator-tabs button:focus-visible { outline:2px solid var(--teal); outline-offset:2px; }
+#atlas[data-mode="reverse"] [data-forward] { display:none; }
+#atlas[data-mode="reverse"] .workspace, #atlas[data-mode="reverse"] .currency-grid { grid-template-columns:1fr; }
+#atlas[data-mode="reverse"] .detail-body { grid-template-columns:minmax(0,600px); }
+.reverse-country-field { max-width:23rem; }
+.reverse-assumptions { margin-top:18px; border:1px solid var(--line); border-radius:10px; }
+.reverse-assumptions summary { cursor:pointer; font-weight:700; padding:11px 13px; }
+.reverse-assumptions .scenario { max-width:620px; border:0; border-top:1px solid var(--line); border-radius:0; padding:12px 13px 16px; box-shadow:none; }
+.reverse-assumptions .scenario-head { justify-content:flex-end; }
+
+
+.reverse-period { width:max-content; margin-top:12px; }
+.reverse-result { margin-top:14px; }
+.reverse-chart { border-top:1px solid var(--line); margin-top:20px; padding-top:16px; }
+.reverse-chart .chart-key { margin-top:8px; }
+.reverse-chart-row, .reverse-chart-header { display:grid; grid-template-columns:minmax(100px,1fr) minmax(55px,2.4fr) minmax(96px,1fr) minmax(70px,.75fr); gap:10px; align-items:center; }
+.reverse-chart-header { padding:10px 8px 4px; font-size:.78rem; color:var(--muted); font-weight:700; }
+.reverse-chart-header span:nth-child(2) { grid-column:3; text-align:right; }
+.reverse-chart-header span:last-child { text-align:right; }
+.reverse-chart-row { border:1px solid transparent; border-bottom-color:#edf1f0; min-height:37px; border-radius:7px; padding:6px 8px; font-size:.89rem; }
+.reverse-chart-row.is-selected { background:#e8f3ec; border-color:#c7e0d1; }
+#reverse-fx-slot { margin:14px 0 0; max-width:335px; }
+#reverse-fx-slot #fx-status { margin-top:5px; }
+.reverse-assumptions #detail { margin:0; border:0; border-top:1px solid var(--line); box-shadow:none; border-radius:0; padding:14px 13px; }
+#atlas[data-mode="reverse"][data-reverse-bonus="false"] [data-bonus-setting],
+#atlas[data-mode="reverse"][data-reverse-baseline="false"] [data-baseline-setting],
+#atlas[data-mode="reverse"][data-reverse-age="false"] [data-age-setting],
+#atlas[data-mode="reverse"][data-reverse-marital="false"] [data-marital-setting],
+#atlas[data-mode="reverse"][data-reverse-children="false"] [data-children-setting],
+#atlas[data-mode="reverse"][data-reverse-personal="false"] [data-personal-settings] { display:none; }
+.sr-only { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+@media (max-width:590px) {
+  .reverse-chart-row, .reverse-chart-header { grid-template-columns:minmax(85px,1fr) minmax(18px,.6fr) minmax(62px,.72fr) minmax(50px,.55fr); gap:5px; }
+  .reverse-chart-row { font-size:.78rem; padding-inline:3px; }
+  .reverse-chart-row .flag { display:none; }
+  .reverse-chart-row .row-rate { font-size:.75rem; }
+  .reverse-chart-header { font-size:.72rem; padding-inline:3px; }
 }
 </style>
 
@@ -183,33 +237,61 @@ dialog p { margin-top:8px; color:var(--muted) }
     <div class="hero-meta"><span>Coverage</span><strong>11 countries</strong><span>Rates reviewed December 2026</span></div>
   </div>
 </header>
-<main class="wrap">
+<main class="wrap" id="atlas" data-mode="compare">
   <noscript>This calculator requires JavaScript.</noscript>
-  <div class="workspace">
-    <section class="panel scenario" aria-labelledby="scenario-heading">
-      <div class="section-head"><h2 id="scenario-heading">Your scenario</h2><button class="quiet" id="reset" type="button">Reset</button></div>
+  <div class="calculator-tabs" id="calculator-tabs" role="tablist" aria-label="Calculator">
+    <button id="compare-tab" type="button" role="tab" aria-selected="true" aria-controls="comparison">Country comparison</button>
+    <button id="reverse-tab" type="button" role="tab" aria-selected="false" aria-controls="reverse" tabindex="-1">Income from tax paid</button>
+  </div>
+  <div class="workspace" id="calculator-workspace">
+    <section class="panel scenario" id="scenario-panel" aria-labelledby="scenario-heading">
+      <div class="section-head scenario-head"><h2 id="scenario-heading" data-forward>Your scenario</h2><button class="quiet" id="reset" type="button">Reset</button></div>
       <form id="scenario">
-        <div class="period" role="group" aria-label="Salary period">
+        <div class="period" role="group" aria-label="Salary period" data-forward>
           <button type="button" id="annual" aria-pressed="true">Annual</button>
           <button type="button" id="monthly" aria-pressed="false">Monthly</button>
         </div>
-        <div class="field"><label for="salary" id="salary-label">Annual salary</label><div class="money-input"><span class="currency-label">SGD</span><input id="salary" inputmode="decimal" type="text" value="120,000" autocomplete="off" aria-describedby="input-error"></div></div>
-        <div class="field"><label for="bonus">Annual bonus</label><div class="money-input"><span class="currency-label">SGD</span><input id="bonus" inputmode="decimal" type="text" value="0" autocomplete="off" aria-describedby="input-error"></div></div>
+        <div class="field" data-forward><label for="salary" id="salary-label">Annual salary</label><div class="money-input"><span class="currency-label">SGD</span><input id="salary" inputmode="decimal" type="text" value="120,000" autocomplete="off" aria-describedby="input-error"></div></div>
+        <div class="field" data-bonus-setting><label for="bonus">Annual bonus</label><div class="money-input"><span class="currency-label">SGD</span><input id="bonus" inputmode="decimal" type="text" value="0" autocomplete="off" aria-describedby="input-error"></div></div>
         <p id="input-error" class="error" role="alert" hidden></p>
-        <div class="currency-grid">
-          <div class="field"><label for="currency">Salary currency</label><select id="currency"></select></div>
-          <div class="field"><label for="display">Show results in</label><select id="display"></select></div>
+        <div class="currency-grid" data-bonus-setting>
+          <div class="field"><label for="currency" id="input-currency-label">Income currency</label><select id="currency"></select></div>
+          <div class="field" data-forward><label for="display">Show results in</label><select id="display"></select></div>
         </div>
-        <div class="toggle-row"><div><label for="baseline">Baseline reliefs</label><p>Standard resident employee</p></div><input type="checkbox" id="baseline" role="switch" checked></div>
+        <div class="toggle-row" data-baseline-setting><div><label for="baseline">Baseline reliefs</label><p>Standard resident employee</p></div><input type="checkbox" id="baseline" role="switch" checked></div>
       </form>
-      <div class="fx-actions">
+      <div id="scenario-fx-slot"><div id="scenario-fx"><div class="fx-actions">
         <button class="secondary" id="fx-refresh" type="button">Refresh rates</button>
         <button class="secondary" id="fx-open" type="button">Edit rates</button>
       </div>
-      <p class="small" id="fx-status" role="status"></p>
-      <p class="small">Scenario inputs stay in this tab.</p>
+      <p class="small" id="fx-status" role="status"></p></div></div>
+      <p class="small" data-forward>Scenario inputs stay in this browser tab.</p>
+      <div class="personal-settings" data-personal-settings aria-labelledby="personal-heading">
+        <h3 id="personal-heading">Personal details</h3>
+        <p id="personal-help" class="small">Applies to both calculators. Adjust relief eligibility in each country’s details.</p>
+        <div class="personal-grid">
+        <div data-marital-setting>
+          <label for="marital-status">Marital status</label>
+          <select id="marital-status" aria-describedby="personal-help">
+            <option value="single">Single</option>
+            <option value="married">Married</option>
+          </select>
+
+        </div>
+        <div data-age-setting>
+          <label for="personal-age">Age at end of 2026</label>
+          <input id="personal-age" type="number" inputmode="numeric" min="0" max="125" step="1" aria-describedby="personal-help">
+        </div>
+        <div data-children-setting>
+          <label for="personal-children">Children to include in estimate</label>
+          <input id="personal-children" type="number" inputmode="numeric" min="0" max="20" step="1" value="0" aria-describedby="children-help">
+        </div>
+        </div>
+        <p id="children-help" class="small" data-children-setting>Estimates full child relief in Singapore and Malaysia, eligible dependants in Indonesia and 12 eligible months per child in Vietnam. Adjust the qualifying count in Dependant reliefs.</p>
+        <p id="personal-error" class="error" role="alert" hidden>Enter a whole age from 0 to 125 and a whole number of children from 0 to 20.</p>
+      </div>
     </section>
-    <section class="panel comparison" aria-labelledby="comparison-heading">
+    <section class="panel comparison" id="comparison" role="tabpanel" aria-labelledby="compare-tab">
       <div class="section-head result-head">
         <div><h2 id="comparison-heading">Country comparison</h2><p id="comparison-description">Annual amounts · All 11 countries</p></div>
         <div class="view" role="group" aria-label="Ranking metric">
@@ -220,43 +302,49 @@ dialog p { margin-top:8px; color:var(--muted) }
       <p class="small compare-help">Percentages show effective tax rates. Select a country to see its calculation.</p>
       <div id="results"></div>
     </section>
+    <section class="panel reverse-panel" id="reverse" role="tabpanel" aria-labelledby="reverse-tab" hidden>
+      <div class="section-head"><div><h2 id="reverse-heading">Income from tax paid</h2><p id="reverse-country"></p></div></div>
+      <div class="reverse-grid">
+        <div>
+          <div class="field reverse-country-field"><label for="reverse-country-select">Country</label><select id="reverse-country-select"></select></div>
+          <div class="period reverse-period" role="group" aria-label="Tax payment period">
+            <button type="button" id="reverse-annual" aria-pressed="true">Annual</button>
+            <button type="button" id="reverse-monthly" aria-pressed="false">Monthly</button>
+          </div>
+          <div class="field">
+          <label for="reverse-tax" id="reverse-tax-label">Annual income tax paid</label>
+          <div class="money-input"><span id="reverse-currency"></span><input id="reverse-tax" type="text" inputmode="decimal" autocomplete="off" placeholder="Enter amount" aria-describedby="reverse-help reverse-error"></div>
+          <p class="small" id="reverse-help"></p>
+          <p class="error" id="reverse-error" role="alert" hidden>Enter a non-negative amount up to 100 trillion.</p>
+          </div>
+        </div>
+        <div class="reverse-result" id="reverse-result" aria-live="polite" hidden></div>
+      </div>
+      <details class="reverse-assumptions" id="reverse-assumptions">
+        <summary>Adjust estimate assumptions</summary>
+      </details>
+      <section class="reverse-chart" id="reverse-chart" aria-labelledby="reverse-chart-heading" hidden>
+        <h3 id="reverse-chart-heading">Gross income by country</h3>
+        <p id="reverse-chart-note" class="small"></p>
+        <div class="chart-key"><span><i></i> Income after tax</span><span><i></i> Modeled income tax</span></div>
+        <div class="reverse-chart-header" aria-hidden="true"><span>Country</span><span>Gross income</span><span>Income tax</span></div>
+        <div id="reverse-chart-rows" role="list"></div>
+        <div id="reverse-fx-slot"></div>
+      </section>
+    </section>
   </div>
   <section class="panel detail" id="detail" aria-labelledby="country-heading">
     <div class="section-head detail-head"><div><h2 id="country-heading"></h2><p id="tax-period"></p></div><a id="country-source" target="_blank" rel="noopener">View rate source</a></div>
-    <div id="metrics" class="metrics"></div>
-    <div class="personal-settings" aria-labelledby="personal-heading">
-      <h3 id="personal-heading">Personal details</h3>
-      <p id="personal-help" class="small">These inputs update the country comparison. Review each country's eligibility and replace estimates in its settings when needed.</p>
-      <div class="personal-grid">
-      <div>
-        <label for="marital-status">Marital status</label>
-        <select id="marital-status" aria-describedby="personal-help">
-          <option value="single">Single</option>
-          <option value="married">Married</option>
-        </select>
-
-      </div>
-      <div>
-        <label for="personal-age">Age at 31 December 2026</label>
-        <input id="personal-age" type="number" inputmode="numeric" min="0" max="125" step="1" aria-describedby="personal-help">
-      </div>
-      <div>
-        <label for="personal-children">Children to include in estimate</label>
-        <input id="personal-children" type="number" inputmode="numeric" min="0" max="20" step="1" value="0" aria-describedby="children-help">
-      </div>
-      </div>
-      <p id="children-help" class="small">Estimates full child relief in Singapore and Malaysia, eligible dependants in Indonesia and 12 eligible months per child in Vietnam. Adjust the qualifying count in Dependant reliefs.</p>
-      <p id="personal-error" class="error" role="alert" hidden>Enter a whole age from 0 to 125 and a whole number of children from 0 to 20.</p>
-      <div id="spouse-settings" hidden>
-        <label for="spouse-eligibility" id="spouse-label">Spouse relief eligibility</label>
-        <select id="spouse-eligibility" aria-describedby="spouse-help"></select>
-        <p id="spouse-help" class="small"></p>
-        <a id="spouse-source" target="_blank" rel="noopener">Check eligibility</a>
-      </div>
-    </div>
+    <div id="metrics" class="metrics" data-forward></div>
     <div class="detail-body">
       <div class="assumptions">
-        <h3>Calculation inputs</h3><dl id="income-detail"></dl><dl id="cash-breakdown" class="payroll-breakdown" hidden></dl>
+        <h3 id="country-input-heading">Calculation inputs</h3><dl id="income-detail" data-forward></dl><dl id="cash-breakdown" class="payroll-breakdown" data-forward hidden></dl>
+        <div class="spouse-settings" id="spouse-settings" hidden>
+          <label for="spouse-eligibility" id="spouse-label">Spouse relief eligibility</label>
+          <select id="spouse-eligibility" aria-describedby="spouse-help"></select>
+          <p id="spouse-help" class="small"></p>
+          <a id="spouse-source" target="_blank" rel="noopener">Check eligibility</a>
+        </div>
         <details class="family" id="payroll" hidden>
           <summary>Payroll settings</summary>
           <div class="field"><label for="payroll-profile" id="payroll-label">Payroll profile</label><select id="payroll-profile"></select></div>
@@ -284,7 +372,7 @@ dialog p { margin-top:8px; color:var(--muted) }
         <p class="error" id="deduction-error" role="alert" hidden></p>
         <p class="rule" id="rule"></p>
       </div>
-      <div class="brackets"><h3>Tax by bracket</h3><p class="small" id="bracket-caption"></p>
+      <div class="brackets" data-forward><h3>Tax by bracket</h3><p class="small" id="bracket-caption"></p>
         <div class="table-wrap"><table><thead><tr><th scope="col">Taxable band</th><th scope="col">Rate</th><th scope="col">Income in band</th><th scope="col">Tax</th></tr></thead><tbody id="band-rows"></tbody></table></div>
       </div>
     </div>
@@ -460,6 +548,33 @@ function calculate(country, salary, bonus, extraDeduction = 0, baseline = true, 
     effective:gross ? tax / gross * 100 : 0, after, cash:after - (payroll.employee ?? 0) }
 }
 
+function reverseIncome(taxPaid, bonus, step, taxForSalary) {
+  const last = Math.floor((1e14 - bonus) / step)
+  if (last < 0 || taxForSalary(last * step) < taxPaid) return { kind:'above-limit' }
+
+  // Find the first annual salary step where tax reaches or exceeds the target.
+  const firstStep = meetsTarget => {
+    let low = 0
+    let high = last + 1
+    while (low < high) {
+      const middle = low + Math.floor((high - low) / 2)
+      if (meetsTarget(taxForSalary(middle * step))) high = middle
+      else low = middle + 1
+    }
+    return low
+  }
+  const first = firstStep(tax => tax >= taxPaid)
+  const firstTax = taxForSalary(first * step)
+  if (firstTax !== taxPaid) {
+    if (first === 0) return { kind:'below-minimum', minimumTax:firstTax, gross:bonus }
+    const previousTax = taxForSalary((first - 1) * step)
+    const usePrevious = taxPaid - previousTax <= firstTax - taxPaid
+    return { kind:'closest', gross:bonus + (usePrevious ? first - 1 : first) * step, tax:usePrevious ? previousTax : firstTax }
+  }
+  const end = firstStep(tax => tax > taxPaid) - 1
+  return { kind:'match', low:bonus + first * step, high:bonus + end * step, gross:bonus + Math.round((first + end) / 2) * step }
+}
+
 const cpfRates = {
   full: [.20,.18,.125,.075,.05],
   pr1: [.05,.05,.05,.05,.05],
@@ -574,6 +689,7 @@ const currencyOptions = ['SGD','USD',...Object.keys(usdRates).filter(code => !['
 const deductions = new Map()
 const familyValues = new Map()
 const payrollValues = new Map()
+const reverseTaxes = new Map()
 let fxSnapshot = readFxCache(currencyOptions)
 let rates = { ...(fxSnapshot?.rates ?? usdRates) }
 let manualFx = false
@@ -583,20 +699,26 @@ let fxEdits = 0
 let personalAge = 0
 let personalChildren = 0
 let salaryPeriod = 1
+let reversePeriod = 1
 let selected = 'SG'
 let view = 'after'
+let mode = 'compare'
 let results = []
 let formatInput = input => {
   const value = parseAmount(input)
   if (value !== null) input.value = number(value,8)
 }
 
-function parseAmount(input) {
-  const raw = input.value.trim().replaceAll(',','')
+function readAmount(text) {
+  const raw = text.trim().replaceAll(',','')
   const value = Number(raw)
-  const valid = /^(?:\d+(?:\.\d*)?|\.\d+)?$/.test(raw) && Number.isFinite(value) && value <= 1e14
-  input.setAttribute('aria-invalid', String(!valid))
-  return valid ? value : null
+  return /^(?:\d+(?:\.\d*)?|\.\d+)?$/.test(raw) && Number.isFinite(value) && value <= 1e14 ? value : null
+}
+
+function parseAmount(input) {
+  const value = readAmount(input.value)
+  input.setAttribute('aria-invalid',String(value === null))
+  return value
 }
 
 function syncControls() {
@@ -608,30 +730,41 @@ function syncControls() {
   document.querySelectorAll('.currency-label').forEach(label => { label.textContent = el('currency').value })
 }
 
+function countryScenario(country, bonus) {
+  const payrollInputs = { ...payrollValues.get(country.id), age:personalAge }
+  const family = familyDeduction(country.id,familyValues.get(country.id) ?? {},el('marital-status').value,personalChildren)
+  const baseline = el('baseline').checked
+  const extraDeduction = deductions.get(country.id) ?? 0
+  return salary => {
+    const payroll = estimatePayroll(country.id,salary,bonus,payrollInputs)
+    return { payroll, ...calculate(country,salary,bonus,extraDeduction,baseline,family,payroll) }
+  }
+}
+
 function update() {
   syncControls()
   const salary = parseAmount(el('salary'))
   const bonus = parseAmount(el('bonus'))
-  const invalid = salary === null || bonus === null
+  const invalid = mode === 'compare' ? bonus === null || salary === null : bonus === null && countries.some(usesReverseBonus)
   el('input-error').hidden = !invalid
   el('input-error').textContent = invalid ? 'Enter non-negative amounts up to 100 trillion. Results show your last valid scenario.' : ''
-  if (invalid) return
+  if (invalid) {
+    renderReverse()
+    return
+  }
+
+  if (mode === 'reverse') {
+    renderDetail()
+    renderReverse()
+    return
+  }
 
   const inputRate = rates[el('currency').value]
   const outputRate = rates[el('display').value]
   results = countries.map(country => {
     const multiplier = rates[country.currency] / inputRate
-    const localSalary = salary * salaryPeriod * multiplier
-    const localBonus = bonus * multiplier
-    const payroll = estimatePayroll(country.id,localSalary,localBonus,{ ...payrollValues.get(country.id), age:personalAge })
-    return {
-      country, payroll, output: outputRate / rates[country.currency],
-      ...calculate(
-        country, localSalary, localBonus,
-        deductions.get(country.id) ?? 0, el('baseline').checked,
-        familyDeduction(country.id, familyValues.get(country.id) ?? {}, el('marital-status').value, personalChildren), payroll
-      )
-    }
+    const scenario = countryScenario(country,bonus * multiplier)
+    return { country, output:outputRate / rates[country.currency], ...scenario(salary * salaryPeriod * multiplier) }
   })
   renderComparison()
   renderDetail()
@@ -662,16 +795,16 @@ function renderComparison() {
 }
 
 function renderDetail() {
+  const country = countries.find(item => item.id === selected)
   const result = results.find(item => item.country.id === selected)
-  if (!result) return
-  const { country } = result
   const digits = ['KHR','LAK','MMK','VND','IDR'].includes(country.currency) ? 0 : 2
   const amount = value => money(value,country.currency,digits)
   el('country-heading').textContent = country.flag + ' ' + country.name
   el('tax-period').textContent = country.period + ' · ' + country.currency
   el('country-source').href = country.source
   el('local-currency').textContent = country.currency
-  el('rule').textContent = country.rule + (result.exempt ? ' The salary exemption applies to this scenario.' : '')
+  el('rule').textContent = country.rule + (mode === 'compare' && result?.exempt ? ' The salary exemption applies to this scenario.' : '')
+  if (mode === 'reverse' || !result) return
   el('metrics').innerHTML = [
     ['Annual income tax',amount(result.tax)],['Income after tax',amount(result.after)],
     ['Effective tax rate',pct(result.effective,2)], [country.monthly ? 'Bonus-month marginal rate' : 'Marginal bracket rate',pct(result.marginal)]
@@ -698,6 +831,142 @@ function renderDetail() {
     return '<tr class="' + (row.slice > 0 ? 'active-band' : '') + '"><td>' + range + '</td><td>' + pct(row.rate) + '</td><td>' + number(row.slice,digits) + '</td><td>' + number(row.tax,digits) + '</td></tr>'
   }).join('')
 }
+
+function usesAutomaticCpf(country) {
+  return country.id === 'SG' && ['full','pr1','pr2'].includes(payrollValues.get('SG')?.profile)
+}
+
+function usesReverseBonus(country) {
+  return Boolean(country.monthly || usesAutomaticCpf(country) ||
+    (country.id === 'ID' && ['both','jht','jp'].includes(payrollValues.get('ID')?.profile)))
+}
+
+function solveReverse(country, annualTax, sourceCurrency, scenarioBonus) {
+  if (country.bands.every(band => band.rate === 0)) return { kind:'no-tax' }
+  const bonus = usesReverseBonus(country) ? scenarioBonus * (rates[country.currency] / rates[el('currency').value]) : 0
+  const convertedTax = annualTax * (rates[country.currency] / rates[sourceCurrency])
+  const target = Math.round(convertedTax * 100) / 100
+  const step = usesAutomaticCpf(country) ? 12 : country.roundTo ?? 1
+  const scenario = countryScenario(country,bonus)
+  return { target, bonus, ...reverseIncome(target,bonus,step,salary => scenario(salary).tax) }
+}
+
+function renderReverseChart(selectedCountry, annualTax, bonus) {
+  const currency = selectedCountry.currency
+  const comparison = countries.map(country => {
+    const estimate = solveReverse(country,annualTax,currency,bonus)
+    const conversion = rates[currency] / rates[country.currency]
+    const gross = estimate.kind === 'match' && estimate.target === 0 ? estimate.high : estimate.gross
+    const available = ['match','closest'].includes(estimate.kind)
+    return {
+      country, estimate, available,
+      gross:available ? gross * conversion : 0,
+      tax:available ? (estimate.tax ?? estimate.target) * conversion : 0
+    }
+  }).sort((a,b) => Number(b.available) - Number(a.available) || b.gross - a.gross || a.country.name.localeCompare(b.country.name))
+  const max = Math.max(1,...comparison.map(row => row.gross))
+  el('reverse-chart-note').textContent = 'Same annual tax bill of ' + money(annualTax,currency) + ' converted to each country. All chart amounts are annual and shown in ' + currency + '.'
+  el('reverse-chart-rows').innerHTML = comparison.map(({country,estimate,available,gross,tax}) => {
+    const width = value => Math.min(100,value / max * 100)
+    const afterWidth = width(Math.max(0,gross - tax))
+    const taxWidth = width(Math.min(gross,tax))
+    const prefix = estimate.kind === 'match' && estimate.target === 0 ? 'Up to ' : estimate.kind === 'closest' ? '≈ ' : ''
+    const label = !available ? (estimate.kind === 'no-tax' ? 'No income tax' : 'No estimate') : prefix + number(gross,2)
+    const taxLabel = available ? number(tax,2) : '—'
+    return '<div class="reverse-chart-row' + (country.id === selected ? ' is-selected' : '') + '" role="listitem">' +
+      '<span class="country-name"><span class="flag" aria-hidden="true">' + country.flag + '</span>' + country.name + '</span>' +
+      '<span class="bar" aria-hidden="true"><i style="width:' + afterWidth + '%"></i><i style="width:' + taxWidth + '%"></i></span>' +
+      '<span class="row-value"><span class="sr-only">Gross income </span>' + label + '</span>' +
+      '<span class="row-rate"><span class="sr-only">Income tax </span>' + taxLabel + '</span></div>'
+  }).join('')
+}
+
+function renderReverse() {
+  if (mode !== 'reverse') return
+  const country = countries.find(item => item.id === selected)
+  const format = amount => money(amount,country.currency)
+  const input = el('reverse-tax')
+  const output = el('reverse-result')
+  const monthly = reversePeriod === 12
+  const atlas = el('atlas')
+  atlas.dataset.reverseBonus = String(usesReverseBonus(country))
+  atlas.dataset.reverseBaseline = String(Boolean(country.allowance || country.rebate))
+  atlas.dataset.reverseAge = String(['SG','MY'].includes(country.id))
+  atlas.dataset.reverseMarital = String(Boolean(familyReliefs[country.id]?.spouse))
+  atlas.dataset.reverseChildren = String(Boolean(familyReliefs[country.id]))
+  atlas.dataset.reversePersonal = String(Boolean(familyReliefs[country.id]))
+  el('reverse-country').textContent = country.period
+  el('reverse-currency').textContent = country.currency
+  el('reverse-tax-label').textContent = monthly ? 'Average monthly income tax paid' : 'Annual income tax paid'
+  el('reverse-annual').setAttribute('aria-pressed',String(!monthly))
+  el('reverse-monthly').setAttribute('aria-pressed',String(monthly))
+  const scenarioBonus = parseAmount(el('bonus'))
+  const needsBonus = usesReverseBonus(country)
+  const paid = parseAmount(input)
+  const annualTax = paid === null ? null : Math.round(paid * reversePeriod * 100) / 100
+  const valid = annualTax !== null && annualTax <= 1e14
+  input.setAttribute('aria-invalid',String(!valid))
+  el('reverse-error').hidden = valid
+  output.hidden = !valid || input.value.trim() === '' || (scenarioBonus === null && needsBonus)
+  const chart = el('reverse-chart')
+  chart.hidden = !valid || input.value.trim() === '' || (scenarioBonus === null && countries.some(usesReverseBonus))
+  el('reverse-help').textContent = scenarioBonus === null && needsBonus
+    ? 'Enter a valid bonus under Adjust estimate assumptions.'
+    : monthly
+      ? 'Monthly tax is multiplied by 12 to estimate annual tax. If deductions vary by month, enter your annual total.'
+      : 'Use final annual income tax after rebates.'
+  if (!chart.hidden) renderReverseChart(country,annualTax,scenarioBonus ?? 0)
+  if (output.hidden) return
+
+  const result = solveReverse(country,annualTax,country.currency,scenarioBonus ?? 0)
+  if (result.kind === 'no-tax') {
+    output.textContent = country.name + ' has no personal income tax under this model, so tax paid cannot determine gross income.'
+    return
+  }
+  if (result.kind === 'above-limit') {
+    output.textContent = 'This amount is outside the calculator’s income range.'
+    return
+  }
+  if (result.kind === 'below-minimum') {
+    output.textContent = 'The bonus alone produces ' + format(result.minimumTax) + ' in estimated tax. You can adjust it in the assumptions.'
+    return
+  }
+  const range = result.kind === 'match' && result.low !== result.high
+  const amount = range ? format(result.low) + ' – ' + format(result.high) : format(result.gross)
+  const monthlyIncome = monthly ? '<p>Monthly equivalent: ' + (range
+    ? format(result.low / 12) + ' – ' + format(result.high / 12) : format(result.gross / 12)) + '</p>' : ''
+  const note = result.kind === 'closest'
+    ? 'Closest modeled amount · ' + format(result.tax) + ' annual tax.'
+    : 'Based on ' + format(result.target) + ' annual tax.'
+  output.innerHTML = '<span>Estimated gross annual income</span><strong>' + amount + '</strong>' + monthlyIncome +
+    '<p class="small">' + note + (result.bonus ? ' Includes ' + format(result.bonus) + ' annual bonus.' : '') + '</p>'
+}
+
+function restoreReverseTax() {
+  const stored = reverseTaxes.get(selected)
+  const value = stored && readAmount(stored.value)
+  el('reverse-tax').value = !stored ? '' : value === null || !stored.value.trim() || stored.period === reversePeriod
+    ? stored.value : number(value * stored.period / reversePeriod,8)
+}
+
+for (const [id,period] of [['reverse-annual',1],['reverse-monthly',12]]) {
+  el(id).addEventListener('click',() => {
+    if (period === reversePeriod) return
+    reversePeriod = period
+    restoreReverseTax()
+    renderReverse()
+  })
+}
+
+el('reverse-tax').addEventListener('input',event => {
+  reverseTaxes.set(selected,{value:event.target.value,period:reversePeriod})
+  renderReverse()
+})
+el('reverse-tax').addEventListener('blur',event => {
+  if (!event.target.value.trim()) return
+  formatInput(event.target)
+  reverseTaxes.set(selected,{value:event.target.value,period:reversePeriod})
+})
 
 function syncPayrollFields() {
   const profile = el('payroll-profile').value
@@ -856,22 +1125,74 @@ el('deduction').addEventListener('input',event => {
   deductions.set(selected,value)
   update()
 })
-el('results').addEventListener('click',event => {
-  const row = event.target.closest('[data-country]')
-  if (!row) return
-  selected = row.dataset.country
+function selectCountry(id) {
+  selected = id
+  el('reverse-country-select').value = id
   el('deduction').value = number(deductions.get(selected) ?? 0,8)
   el('deduction').setAttribute('aria-invalid','false')
   el('deduction-error').hidden = true
   el('results').querySelectorAll('button').forEach(button => {
-    button.setAttribute('aria-current',button === row)
+    button.setAttribute('aria-current',button.dataset.country === id)
   })
   renderFamilyFields()
   renderSpouseSettings()
   renderPayrollFields()
+  restoreReverseTax()
   renderDetail()
+  renderReverse()
+}
+
+el('results').addEventListener('click',event => {
+  const row = event.target.closest('[data-country]')
+  if (!row) return
+  selectCountry(row.dataset.country)
   el('detail').scrollIntoView({block:'start'})
 })
+
+el('reverse-country-select').replaceChildren(...[...countries]
+  .sort((a,b) => a.name.localeCompare(b.name))
+  .map(country => new Option(country.name,country.id)))
+el('reverse-country-select').value = selected
+el('reverse-country-select').addEventListener('change',event => selectCountry(event.target.value))
+
+function activateMode(next) {
+  mode = next
+  const reverse = next === 'reverse'
+  el('atlas').dataset.mode = next
+  el('comparison').hidden = reverse
+  el('reverse').hidden = !reverse
+  const scenario = el('scenario-panel')
+  const detail = el('detail')
+  const fx = el('scenario-fx')
+  if (reverse) {
+    el('reverse-assumptions').append(scenario,detail)
+    el('reverse-fx-slot').append(fx)
+  } else {
+    el('calculator-workspace').prepend(scenario)
+    el('method').before(detail)
+    el('scenario-fx-slot').append(fx)
+  }
+  el('scenario-heading').textContent = reverse ? 'Estimate assumptions' : 'Your scenario'
+  el('input-currency-label').textContent = reverse ? 'Bonus currency' : 'Income currency'
+  el('country-input-heading').textContent = reverse ? 'Reliefs and deductions' : 'Calculation inputs'
+  for (const [tab,active] of [[el('compare-tab'),!reverse],[el('reverse-tab'),reverse]]) {
+    tab.setAttribute('aria-selected',String(active))
+    tab.tabIndex = active ? 0 : -1
+  }
+  update()
+}
+
+el('compare-tab').addEventListener('click',() => activateMode('compare'))
+el('reverse-tab').addEventListener('click',() => activateMode('reverse'))
+el('calculator-tabs').addEventListener('keydown',event => {
+  if (!['Home','End','ArrowLeft','ArrowRight'].includes(event.key)) return
+  event.preventDefault()
+  const next = event.key === 'Home' || (['ArrowLeft','ArrowRight'].includes(event.key) && mode === 'reverse')
+    ? 'compare' : 'reverse'
+  activateMode(next)
+  el(next + '-tab').focus()
+})
+
 el('reset').addEventListener('click',() => {
   el('scenario').reset()
   el('currency').value = 'SGD'
@@ -886,6 +1207,7 @@ el('reset').addEventListener('click',() => {
   salaryPeriod = 1
   view = 'after'
   selected = 'SG'
+  el('reverse-country-select').value = selected
   deductions.clear()
   familyValues.clear()
   el('marital-status').value = 'single'
@@ -897,6 +1219,9 @@ el('reset').addEventListener('click',() => {
   el('personal-children').setAttribute('aria-invalid','false')
   el('personal-error').hidden = true
   payrollValues.clear()
+  reverseTaxes.clear()
+  reversePeriod = 1
+  el('reverse-tax').value = ''
   el('family').open = false
   el('payroll').open = false
   renderFamilyFields()
