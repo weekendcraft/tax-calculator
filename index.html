@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Compare resident employment income tax across all 11 Southeast Asian countries.">
 <meta name="color-scheme" content="light">
+<link rel="icon" type="image/png" href="icons/atlas-192.png">
 <meta name="theme-color" content="#101f2a">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icons/atlas-192.png">
-<link rel="icon" type="image/png" href="icons/atlas-192.png">
 <title>Straits Tax Atlas</title>
 <script defer src="https://cloud.umami.is/script.js" data-website-id="7f5eeb70-81f0-4015-8618-d9b333a12116"></script>
 <style>
@@ -140,6 +140,31 @@ dialog p { margin-top:8px; color:var(--muted) }
 .family input[type="checkbox"] { width:18px; height:18px; flex:none; accent-color:var(--teal); }
 #family-help, #family-source { margin-top:8px; }
 #family-source { display:inline-block; font-size:.82rem; }
+
+#payroll .field { display:block }
+#payroll select, #payroll-amount { width:100% }
+#payroll #payroll-amount { min-height:40px }
+#payroll-help, #payroll-source { margin-top:8px }
+#payroll-source { display:inline-block; font-size:.82rem }
+.payroll-breakdown { margin-top:10px; border-radius:10px; padding:10px 13px; background:#edf5f0; }
+.payroll-breakdown div { display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap; }
+.payroll-breakdown dd { margin:0; font-weight:700; }
+
+.fx-actions { display:grid; grid-template-columns:1.2fr 1fr; gap:8px; }
+.fx-actions button { display:block; text-align:center; }
+.fx-actions button:disabled { cursor:wait; opacity:.6; }
+
+.personal-settings { margin:0 0 20px; padding:12px; border:1px solid var(--line); border-radius:10px; }
+.personal-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; margin-top:10px; }
+.personal-settings label { display:block; margin-bottom:4px; font-size:.9rem; font-weight:700; }
+.personal-settings select, .personal-settings input { width:100%; min-width:0; }
+.personal-settings input { border-radius:9px; padding:8px 10px; background:#f8faf9; border:1px solid #d9e4de; color:var(--ink); }
+.personal-settings p { margin-top:5px; }
+.personal-settings a { font-size:.82rem; }
+#spouse-settings { border-top:1px solid var(--line); margin-top:12px; padding-top:12px; }
+@media (max-width:600px) {
+  .personal-grid { grid-template-columns:1fr; }
+}
 </style>
 
 </head>
@@ -177,8 +202,12 @@ dialog p { margin-top:8px; color:var(--muted) }
         </div>
         <div class="toggle-row"><div><label for="baseline">Baseline reliefs</label><p>Standard resident employee</p></div><input type="checkbox" id="baseline" role="switch" checked></div>
       </form>
-      <button class="secondary" id="fx-open" type="button">Edit exchange rates <span>FX</span></button>
-      <p class="small">Illustrative exchange rates. Inputs stay in this tab.</p>
+      <div class="fx-actions">
+        <button class="secondary" id="fx-refresh" type="button">Refresh rates</button>
+        <button class="secondary" id="fx-open" type="button">Edit rates</button>
+      </div>
+      <p class="small" id="fx-status" role="status"></p>
+      <p class="small">Scenario inputs stay in this tab.</p>
     </section>
     <section class="panel comparison" aria-labelledby="comparison-heading">
       <div class="section-head result-head">
@@ -195,17 +224,63 @@ dialog p { margin-top:8px; color:var(--muted) }
   <section class="panel detail" id="detail" aria-labelledby="country-heading">
     <div class="section-head detail-head"><div><h2 id="country-heading"></h2><p id="tax-period"></p></div><a id="country-source" target="_blank" rel="noopener">View rate source</a></div>
     <div id="metrics" class="metrics"></div>
+    <div class="personal-settings" aria-labelledby="personal-heading">
+      <h3 id="personal-heading">Personal details</h3>
+      <p id="personal-help" class="small">These inputs update the country comparison. Review each country's eligibility and replace estimates in its settings when needed.</p>
+      <div class="personal-grid">
+      <div>
+        <label for="marital-status">Marital status</label>
+        <select id="marital-status" aria-describedby="personal-help">
+          <option value="single">Single</option>
+          <option value="married">Married</option>
+        </select>
+
+      </div>
+      <div>
+        <label for="personal-age">Age at 31 December 2026</label>
+        <input id="personal-age" type="number" inputmode="numeric" min="0" max="125" step="1" aria-describedby="personal-help">
+      </div>
+      <div>
+        <label for="personal-children">Children to include in estimate</label>
+        <input id="personal-children" type="number" inputmode="numeric" min="0" max="20" step="1" value="0" aria-describedby="children-help">
+      </div>
+      </div>
+      <p id="children-help" class="small">Estimates full child relief in Singapore and Malaysia, eligible dependants in Indonesia and 12 eligible months per child in Vietnam. Adjust the qualifying count in Dependant reliefs.</p>
+      <p id="personal-error" class="error" role="alert" hidden>Enter a whole age from 0 to 125 and a whole number of children from 0 to 20.</p>
+      <div id="spouse-settings" hidden>
+        <label for="spouse-eligibility" id="spouse-label">Spouse relief eligibility</label>
+        <select id="spouse-eligibility" aria-describedby="spouse-help"></select>
+        <p id="spouse-help" class="small"></p>
+        <a id="spouse-source" target="_blank" rel="noopener">Check eligibility</a>
+      </div>
+    </div>
     <div class="detail-body">
       <div class="assumptions">
-        <h3>Calculation inputs</h3><dl id="income-detail"></dl>
+        <h3>Calculation inputs</h3><dl id="income-detail"></dl><dl id="cash-breakdown" class="payroll-breakdown" hidden></dl>
+        <details class="family" id="payroll" hidden>
+          <summary>Payroll settings</summary>
+          <div class="field"><label for="payroll-profile" id="payroll-label">Payroll profile</label><select id="payroll-profile"></select></div>
+          <div id="cpf-band-row" class="field" hidden>
+            <label for="cpf-band">CPF age band used by payroll</label>
+            <select id="cpf-band" aria-describedby="cpf-age-help"><option value="">Estimate from age</option><option value="0">55 or younger</option><option value="1">Above 55 to 60</option><option value="2">Above 60 to 65</option><option value="3">Above 65 to 70</option><option value="4">Above 70</option></select>
+            <p class="small" id="cpf-age-help">If you reach a CPF age cutoff this year, the estimate uses your starting band for the full year. Use your payslip total for months in different bands.</p>
+          </div>
+          <div id="payroll-amount-row" class="field" hidden>
+            <label for="payroll-amount">Annual employee contribution (<span id="payroll-currency"></span>)</label>
+            <input id="payroll-amount" type="number" min="0" max="100000000000000" step="any" inputmode="decimal">
+            <p id="payroll-error" class="error" role="alert" hidden>Enter a non-negative annual contribution.</p>
+          </div>
+          <p id="payroll-help" class="small"></p>
+          <a id="payroll-source" target="_blank" rel="noopener">Check contribution rates</a>
+        </details>
         <details class="family" id="family" hidden>
-          <summary>Spouse and dependant reliefs</summary>
+          <summary>Dependant reliefs</summary>
           <div id="family-fields"></div>
           <p class="small" id="family-help"></p>
           <a id="family-source" target="_blank" rel="noopener">Check relief eligibility</a>
         </details>
         <div class="field"><label for="deduction">Additional annual deductions</label><div class="money-input"><span id="local-currency"></span><input id="deduction" inputmode="decimal" type="text" autocomplete="off" value="0" aria-describedby="deduction-help deduction-error"></div></div>
-        <p class="small" id="deduction-help">Enter other eligible reliefs in local currency. Include each claim once.</p>
+        <p class="small" id="deduction-help">Enter other eligible reliefs in local currency. Leave out contributions already entered in payroll settings.</p>
         <p class="error" id="deduction-error" role="alert" hidden></p>
         <p class="rule" id="rule"></p>
       </div>
@@ -216,8 +291,8 @@ dialog p { margin-top:8px; color:var(--muted) }
   </section>
   <section class="panel method" id="method">
     <h2>Method &amp; sources</h2>
-    <p>Estimates cover ordinary employment income for a full-year tax resident. After-tax income subtracts income tax only. Payroll contributions, special tax regimes and individual credits are outside the estimate. Use the country detail to add applicable family reliefs and other deductions. Check local filing rules before using a result for a return.</p>
-    <p>Comparison converts the same salary and bonus into each local currency. It ranks income after tax or income tax owed, using the exchange rates you set. Default exchange rates are illustrative and do not measure purchasing power.</p>
+    <p>Estimates cover ordinary employment income for a full-year tax resident. After-tax income subtracts income tax only. Select a payroll profile in Singapore, Indonesia or Malaysia to account for supported employee contributions and see cash after tax and those contributions. Other payroll deductions and special tax regimes are outside the estimate. Use the country detail to add applicable family reliefs and other deductions. Check local filing rules before using a result for a return.</p>
+    <p>Comparison converts the same salary and bonus into each local currency. It ranks income after tax or income tax owed, using the exchange rates you set. Market rates update daily. If the feed is unavailable, the calculator uses the last available rates or a labeled illustrative fallback. Exchange rates by <a href="https://www.exchangerate-api.com" target="_blank" rel="noopener">ExchangeRate-API</a>.</p>
     <div id="sources" class="sources"></div>
   </section>
 </main>
@@ -225,7 +300,7 @@ dialog p { margin-top:8px; color:var(--muted) }
 <dialog id="fx-dialog" aria-labelledby="fx-title">
   <div class="section-head"><h2 id="fx-title">Exchange rates</h2><button class="quiet" id="fx-close" type="button">Close</button></div>
   <p>Enter local currency units per US$1. These rates apply to both the salary conversion and the display currency.</p>
-  <form id="fx-form"><div id="fx-fields" class="fx-fields"></div><div class="actions"><button type="button" class="quiet" id="fx-default">Restore defaults</button><button class="primary" type="submit">Apply rates</button></div></form>
+  <form id="fx-form"><div id="fx-fields" class="fx-fields"></div><div class="actions"><button type="button" class="quiet" id="fx-default">Use latest available rates</button><button class="primary" type="submit">Apply rates</button></div></form>
 </dialog>
 <script>
 (() => {
@@ -236,7 +311,7 @@ const bands = (limits, rates) => rates.map((rate, i) => ({ limit: limits[i] ?? I
 const countries = [
   { id:'SG', name:'Singapore', flag:'🇸🇬', currency:'SGD', fx:1.30, period:'2026 income · YA 2027',
     bands:bands([20000,30000,40000,80000,120000,160000,200000,240000,280000,320000,500000,1000000],[0,2,3.5,7,11.5,15,18,19,19.5,20,22,23,24]),
-    allowance:() => 1000, reliefCap:80000, rule:'S$1,000 earned income relief assumes an employee under 55. The personal relief cap is S$80,000. No general rebate is applied for YA 2027.',
+    allowance:() => 1000, reliefCap:80000, rule:'Earned income relief uses your age at year end. The default assumes an employee under 55. The personal relief cap is S$80,000. No general rebate is applied for YA 2027.',
     source:'https://www.iras.gov.sg/taxes/individual-income-tax/basics-of-individual-income-tax/tax-residency-and-tax-rates/individual-income-tax-rates' },
   { id:'MY', name:'Malaysia', flag:'🇲🇾', currency:'MYR', fx:4.10, period:'YA 2026',
     bands:bands([5000,20000,35000,50000,70000,100000,400000,600000,2000000],[0,1,3,6,11,19,25,26,28,30]),
@@ -287,9 +362,15 @@ const countries = [
 const familyReliefs = {
   SG: {
     source:'https://www.iras.gov.sg/media/docs/default-source/uploadedfiles/pdf/4a-quick-guide-for-e-filers-2.pdf#page=10',
+    spouse:{
+      amount:2000,
+      label:'Spouse relief eligibility',
+      option:'Eligible spouse',
+      condition:'You lived with or supported your spouse, and their annual income was S$8,000 or less.',
+      source:'https://www.iras.gov.sg/docs/default-source/uploadedfiles/pdf/4a-quick-guide-for-e-filers-2.pdf#page=9'
+    },
     fields:[
-      { id:'spouse', label:'Claim eligible spouse relief', amount:2000, max:1, toggle:true },
-      { id:'children', label:'Qualifying children with full relief', amount:4000, max:20 },
+      { id:'children', label:'Qualifying children with full relief', amount:4000, max:20, sharedMultiplier:1 },
       { id:'liveInParents', label:'Qualifying parents living with you', amount:9000, max:2 },
       { id:'otherParents', label:'Qualifying parents living separately', amount:5500, max:2 }
     ],
@@ -297,41 +378,60 @@ const familyReliefs = {
   },
   ID: {
     source:'https://taxsummaries.pwc.com/indonesia/individual/deductions',
+    spouse:{
+      amount:4500000,
+      label:'PTKP status on your payslip',
+      option:'Married PTKP (K)',
+      condition:'Choose the PTKP status used by your employer for this salary.',
+      source:'https://taxsummaries.pwc.com/indonesia/individual/deductions'
+    },
     fields:[
-      { id:'married', label:'Claim eligible married PTKP allowance', amount:4500000, max:1, toggle:true },
-      { id:'dependants', label:'Qualifying dependants', amount:4500000, max:3 }
+      { id:'dependants', label:'Qualifying dependants', amount:4500000, max:3, sharedMultiplier:1 }
     ],
     help:'Uses the married allowance and the standard PTKP cap of three dependants. Combined spouse-income assessment requires a separate calculation.'
   },
   MY: {
     source:'https://www.hasil.gov.my/wp-content/uploads/Pelepasan-Cukai-TT2026.pdf',
+    spouse:{
+      amount:4000,
+      label:'Spouse relief eligibility',
+      option:'Eligible spouse with no income',
+      condition:'Select this if you qualify for the spouse deduction and your spouse has no income.',
+      source:'https://www.hasil.gov.my/wp-content/uploads/Pelepasan-Cukai-TT2026.pdf'
+    },
     fields:[
-      { id:'spouse', label:'Claim eligible spouse deduction', amount:4000, max:1, toggle:true },
-      { id:'children', label:'Qualifying unmarried children under 18', amount:2000, max:20 }
+      { id:'children', label:'Qualifying unmarried children under 18', amount:2000, max:20, sharedMultiplier:1 }
     ],
-    help:'Child relief assumes a full claim. Enter other eligible reliefs manually. Any separate spouse tax rebate requires its own eligibility check.'
+    help:'Child relief assumes a full claim. Use additional deductions for other valid relief amounts, including joint-assessment relief when you have accounted for the combined taxable income.'
   },
   VN: {
     source:'https://taxsummaries.pwc.com/vietnam/individual/deductions',
     fields:[
-      { id:'months', label:'Total eligible dependant months', amount:6200000, max:240 }
+      { id:'months', label:'Total eligible dependant months', amount:6200000, max:240, sharedMultiplier:12 }
     ],
     help:'Add the eligible months across all registered dependants. Two dependants eligible for all 12 months would total 24.'
   }
 }
 
-function familyDeduction(countryId, values) {
-  const fields = familyReliefs[countryId]?.fields ?? []
-  return fields.reduce((deduction, field) => {
-    const count = Math.min(field.max, Math.max(0, Math.trunc(values[field.id]) || 0))
-    return deduction + count * field.amount
-  }, 0)
+function sharedFamilyCount(field, children) {
+  return Math.min(field.max,children * (field.sharedMultiplier ?? 0))
 }
 
-function calculate(country, salary, bonus, extraDeduction = 0, baseline = true, family = 0) {
+function familyDeduction(countryId, values, maritalStatus = 'single', children = 0) {
+  const config = familyReliefs[countryId]
+  const fields = config?.fields ?? []
+  const spouse = maritalStatus === 'married' && values.spouseEligible ? (config?.spouse?.amount ?? 0) : 0
+  return fields.reduce((deduction, field) => {
+    const count = Math.min(field.max, Math.max(0, Math.trunc(values[field.id] ?? sharedFamilyCount(field,children)) || 0))
+    return deduction + count * field.amount
+  }, spouse)
+}
+
+function calculate(country, salary, bonus, extraDeduction = 0, baseline = true, family = 0, payroll = {}) {
   const gross = salary + bonus
-  const standard = baseline ? Math.min(gross, country.allowance?.(gross) ?? 0) : 0
-  const deduction = Math.min(gross, country.reliefCap ?? Infinity, standard + family + extraDeduction)
+  const standard = baseline ? Math.min(gross, payroll.earnedIncomeRelief ?? country.allowance?.(gross) ?? 0) : 0
+  const payrollRelief = payroll.deductible ?? 0
+  const deduction = Math.min(gross, country.reliefCap ?? Infinity, standard + family + payrollRelief + extraDeduction)
   const taxable = country.roundTo
     ? Math.floor((gross - deduction) / country.roundTo) * country.roundTo
     : gross - deduction
@@ -353,8 +453,117 @@ function calculate(country, salary, bonus, extraDeduction = 0, baseline = true, 
   const marginal = exempt ? 0 : country.bands.find(band => marginalBase < band.limit).rate
   const standardApplied = Math.min(standard,deduction)
   const familyApplied = Math.min(family,deduction - standardApplied)
-  return { gross, standard:standardApplied, family:familyApplied, deduction, taxable, tax, rebate, marginal, rows, exempt, effective:gross ? tax / gross * 100 : 0, after:gross - tax }
+  const payrollApplied = Math.min(payrollRelief,Math.max(0,deduction - standardApplied - familyApplied))
+  const extraApplied = Math.max(0,deduction - standardApplied - familyApplied - payrollApplied)
+  const after = gross - tax
+  return { gross, standard:standardApplied, family:familyApplied, payrollApplied, extraApplied, deduction, taxable, tax, rebate, marginal, rows, exempt,
+    effective:gross ? tax / gross * 100 : 0, after, cash:after - (payroll.employee ?? 0) }
 }
+
+const cpfRates = {
+  full: [.20,.18,.125,.075,.05],
+  pr1: [.05,.05,.05,.05,.05],
+  pr2: [.15,.125,.075,.05,.05]
+}
+
+const payrollSettings = {
+  SG: {
+    label:'CPF contribution profile',
+    options:[['full','Citizen / PR on full rates'],['pr1','PR first year · graduated rates'],['pr2','PR second year · graduated rates'],['manual','Use annual employee CPF from payslips']],
+    source:'https://www.cpf.gov.sg/employer/employer-obligations/how-much-cpf-contributions-to-pay',
+    help:'2026 employee rates. Assumes the same CPF age band and PR profile all year, regular monthly pay and a bonus in one month. Use payslip totals if a band or profile changes during the year.'
+  },
+  ID: {
+    label:'BPJS Ketenagakerjaan participation',
+    options:[['both','JHT and JP'],['jht','JHT only'],['jp','JP only'],['manual','Use annual employee JHT + JP from payslips']],
+    source:'https://www.bpjsketenagakerjaan.go.id/landing-pages/pu',
+    help:'Uses regular pay as the contribution wage for this estimate. Includes employee JHT and/or JP only. Use payslips if your BPJS wage base or contributions differ.'
+  },
+  MY: {
+    label:'EPF contribution profile',
+    options:[['citizenAge','Malaysian citizen · use age in Personal details'],['citizen','Malaysian citizen under 60 · 11% estimate'],['senior','Malaysian citizen aged 60 or older · 0% employee rate'],['manual','Use annual employee EPF from payslips']],
+    source:'https://www.kwsp.gov.my/en/epf-act-1991-third-schedule',
+    help:'The 11% estimate uses annual salary plus bonus. For the exact EPF wage-table amount, or a different membership category, use payslips. The model applies up to RM4,000 in EPF tax relief.'
+  }
+}
+
+function cpfContribution(salary, bonus, rate) {
+  const ordinary = Math.min(salary / 12,8000)
+  const additional = Math.min(bonus, Math.max(0,102000 - ordinary * 12))
+  const employeeShare = wage => Math.floor((wage > 750 ? wage * rate : Math.max(0,wage - 500) * rate * 3) + 1e-9)
+  return 11 * employeeShare(ordinary) + employeeShare(ordinary + additional)
+}
+
+function estimatePayroll(country, salary, bonus, settings = {}) {
+  const gross = salary + bonus
+  const { profile = 'none', age = 0, amount = 0, cpfBand } = settings
+  const estimatedCpfBand = [55,60,65,70].filter(threshold => age > threshold).length
+  let employee = 0
+  let earnedIncomeRelief
+
+  if (country === 'SG') {
+    earnedIncomeRelief = age >= 60 ? 8000 : age >= 55 ? 6000 : 1000
+    if (cpfRates[profile]) employee = cpfContribution(salary,bonus,cpfRates[profile][cpfBand ?? estimatedCpfBand])
+  }
+  if (country === 'ID') {
+    const monthly = salary / 12
+    const jht = profile === 'both' || profile === 'jht' ? salary * .02 : 0
+    const jp = profile === 'both' || profile === 'jp'
+      ? (2 * Math.min(monthly,10547400) + 10 * Math.min(monthly,11086300)) * .01 : 0
+    employee = Math.round(jht + jp)
+  }
+  if (country === 'MY' && (profile === 'citizen' || (profile === 'citizenAge' && age < 60))) employee = Math.round(gross * .11)
+  if (payrollSettings[country] && profile === 'manual') employee = amount
+  employee = Math.max(0, Math.min(employee,gross))
+  const deductible = country === 'MY' ? Math.min(employee,4000) : employee
+  return { employee, deductible, earnedIncomeRelief, configured: Boolean(payrollSettings[country] && profile !== 'none') }
+}
+
+const fxCacheKey = 'straits-tax-atlas-fx-v1'
+const fxEndpoint = 'https://open.er-api.com/v6/latest/USD'
+
+function validateFxSnapshot(snapshot, codes) {
+  if (!snapshot || !Number.isFinite(snapshot.updatedAt) || snapshot.updatedAt <= 0 ||
+      !Number.isFinite(snapshot.nextUpdate) || snapshot.nextUpdate <= snapshot.updatedAt ||
+      !snapshot.rates || snapshot.rates.USD !== 1) return null
+  if (!codes.every(code => Number.isFinite(snapshot.rates[code]) && snapshot.rates[code] >= .000001 && snapshot.rates[code] <= 1e8)) return null
+  return {
+    rates: Object.fromEntries(codes.map(code => [code,snapshot.rates[code]])),
+    updatedAt: snapshot.updatedAt,
+    nextUpdate: snapshot.nextUpdate
+  }
+}
+
+function readFxCache(codes) {
+  try {
+    return validateFxSnapshot(JSON.parse(localStorage.getItem(fxCacheKey)),codes)
+  } catch {
+    return null
+  }
+}
+
+async function fetchFxSnapshot(codes) {
+  const controller = new AbortController()
+  const timeout = setTimeout(() => controller.abort(),8000)
+  try {
+    const response = await fetch(fxEndpoint, { cache:'no-cache', credentials:'omit', referrerPolicy:'no-referrer', signal:controller.signal })
+    if (!response.ok) throw new Error('Exchange rate feed unavailable')
+    const data = await response.json()
+    const snapshot = data.result === 'success' && data.base_code === 'USD' && validateFxSnapshot({
+      rates:data.rates, updatedAt:data.time_last_update_unix * 1000, nextUpdate:data.time_next_update_unix * 1000
+    },codes)
+    if (!snapshot) throw new Error('Exchange rate feed returned an incomplete rate table')
+    try {
+      localStorage.setItem(fxCacheKey,JSON.stringify(snapshot))
+    } catch {
+      // Rates still work when browser storage is unavailable.
+    }
+    return snapshot
+  } finally {
+    clearTimeout(timeout)
+  }
+}
+
 
 const el = id => document.getElementById(id)
 const number = (amount, digits = 0) => new Intl.NumberFormat('en-SG', { maximumFractionDigits:digits }).format(amount)
@@ -364,7 +573,15 @@ const usdRates = Object.fromEntries(countries.map(country => [country.currency,c
 const currencyOptions = ['SGD','USD',...Object.keys(usdRates).filter(code => !['SGD','USD'].includes(code)).sort()]
 const deductions = new Map()
 const familyValues = new Map()
-let rates = { ...usdRates }
+const payrollValues = new Map()
+let fxSnapshot = readFxCache(currencyOptions)
+let rates = { ...(fxSnapshot?.rates ?? usdRates) }
+let manualFx = false
+let refreshingFx = false
+let fxUnavailable = false
+let fxEdits = 0
+let personalAge = 0
+let personalChildren = 0
 let salaryPeriod = 1
 let selected = 'SG'
 let view = 'after'
@@ -404,12 +621,15 @@ function update() {
   const outputRate = rates[el('display').value]
   results = countries.map(country => {
     const multiplier = rates[country.currency] / inputRate
+    const localSalary = salary * salaryPeriod * multiplier
+    const localBonus = bonus * multiplier
+    const payroll = estimatePayroll(country.id,localSalary,localBonus,{ ...payrollValues.get(country.id), age:personalAge })
     return {
-      country, output: outputRate / rates[country.currency],
+      country, payroll, output: outputRate / rates[country.currency],
       ...calculate(
-        country, salary * salaryPeriod * multiplier, bonus * multiplier,
+        country, localSalary, localBonus,
         deductions.get(country.id) ?? 0, el('baseline').checked,
-        familyDeduction(country.id, familyValues.get(country.id) ?? {})
+        familyDeduction(country.id, familyValues.get(country.id) ?? {}, el('marital-status').value, personalChildren), payroll
       )
     }
   })
@@ -459,9 +679,16 @@ function renderDetail() {
   el('income-detail').innerHTML = [
     ['Gross annual income',result.gross],['Baseline deductions applied',result.standard],
     ...(familyReliefs[country.id] ? [['Family reliefs applied',result.family]] : []),
-    ['Extra deductions applied',result.deduction - result.standard - result.family],
+    ...(result.payroll.configured ? [['Payroll relief applied',result.payrollApplied]] : []),
+    ['Extra deductions applied',result.extraApplied],
     ['Annual taxable income',result.taxable],...(result.rebate ? [['Tax rebate',result.rebate]] : [])
   ].map(([label,value]) => '<div><dt>' + label + '</dt><dd>' + amount(value) + '</dd></div>').join('')
+  const cash = el('cash-breakdown')
+  cash.hidden = !result.payroll.configured
+  cash.innerHTML = result.payroll.configured
+    ? '<div><dt>Annual employee contributions</dt><dd>' + amount(result.payroll.employee) + '</dd></div>' +
+      '<div><dt>Cash after tax and contributions</dt><dd>' + amount(result.cash) + '</dd></div>'
+    : ''
   el('bracket-caption').textContent = country.monthly
     ? 'Monthly bands in ' + country.currency + '. Income and tax columns show annual totals.'
     : 'Annual bands in ' + country.currency + (result.rebate ? ' before the rebate.' : '.')
@@ -472,6 +699,71 @@ function renderDetail() {
   }).join('')
 }
 
+function syncPayrollFields() {
+  const profile = el('payroll-profile').value
+  el('cpf-band-row').hidden = selected !== 'SG' || !['full','pr1','pr2'].includes(profile)
+  el('payroll-amount-row').hidden = profile !== 'manual'
+}
+
+function renderPayrollFields() {
+  const config = payrollSettings[selected]
+  el('payroll').hidden = !config
+  if (!config) return
+  const values = payrollValues.get(selected) ?? {}
+  el('payroll-label').textContent = config.label
+  el('payroll-profile').replaceChildren(new Option('No contributions included','none'),
+    ...config.options.map(([value,label]) => new Option(label,value)))
+  el('payroll-profile').value = values.profile ?? 'none'
+  el('cpf-band').value = values.cpfBand ?? ''
+  el('payroll-amount').value = values.amount ?? ''
+  el('payroll-error').hidden = true
+  el('payroll-amount').setAttribute('aria-invalid','false')
+  el('payroll-currency').textContent = countries.find(country => country.id === selected).currency
+  el('payroll-help').textContent = config.help
+  el('payroll-source').href = config.source
+  syncPayrollFields()
+}
+
+el('payroll').addEventListener('input',() => {
+  const profile = el('payroll-profile').value
+  const amountField = el('payroll-amount')
+  const invalid = profile === 'manual' && !amountField.validity.valid
+  el('payroll-error').hidden = !invalid
+  amountField.setAttribute('aria-invalid',String(invalid))
+  syncPayrollFields()
+  if (invalid) return
+  payrollValues.set(selected,{
+    profile, cpfBand:el('cpf-band').value === '' ? undefined : Number(el('cpf-band').value),
+    amount:amountField.validity.valid ? Number(amountField.value) : 0
+  })
+  update()
+})
+
+function renderSpouseSettings() {
+  const config = familyReliefs[selected]?.spouse
+  el('spouse-settings').hidden = el('marital-status').value !== 'married' || !config
+  if (!config || el('spouse-settings').hidden) return
+
+  el('spouse-label').textContent = config.label
+  el('spouse-eligibility').replaceChildren(
+    new Option(selected === 'ID' ? 'Single PTKP (TK) / unsure' : 'Skip spouse relief / unsure','no'),
+    new Option(config.option,'yes')
+  )
+  el('spouse-eligibility').value = familyValues.get(selected)?.spouseEligible ? 'yes' : 'no'
+  const currency = countries.find(country => country.id === selected).currency
+  el('spouse-help').textContent = money(config.amount,currency) + ' deduction. ' + config.condition
+  el('spouse-source').href = config.source
+}
+
+el('marital-status').addEventListener('change',() => {
+  renderSpouseSettings()
+  update()
+})
+el('spouse-eligibility').addEventListener('change',event => {
+  familyValues.set(selected,{ ...familyValues.get(selected), spouseEligible:event.target.value === 'yes' })
+  update()
+})
+
 function renderFamilyFields() {
   const config = familyReliefs[selected]
   el('family').hidden = !config
@@ -481,12 +773,17 @@ function renderFamilyFields() {
   el('family-fields').innerHTML = config.fields.map(field => {
     const id = 'family-' + field.id
     const label = '<label for="' + id + '">' + field.label + '</label>'
-    const attributes = field.toggle
-      ? 'type="checkbox"' + (values[field.id] ? ' checked' : '')
-      : 'type="number" min="0" step="1" max="' + field.max + '" value="' + (values[field.id] ?? 0) + '"'
+    const shared = sharedFamilyCount(field,personalChildren)
+    const value = values[field.id] ?? (field.sharedMultiplier ? '' : 0)
+    const fallbackLabel = field.sharedMultiplier ? ' aria-describedby="family-help" placeholder="' + shared + '"' : ''
+    const attributes = 'type="number" min="0" step="1" max="' + field.max + '" value="' + value + '"' + fallbackLabel
     return '<div class="field">' + label + '<input id="' + id + '" data-field="' + field.id + '" ' + attributes + '></div>'
   }).join('')
-  el('family-help').textContent = config.help
+  const shared = config.fields.find(field => field.sharedMultiplier)
+  const fallbackHelp = shared
+    ? ' Leave the shared field blank to use the Personal details estimate (' + sharedFamilyCount(shared,personalChildren) + '). Enter 0 to exclude it.'
+    : ''
+  el('family-help').textContent = config.help + fallbackHelp
   el('family-source').href = config.source
 }
 
@@ -494,20 +791,37 @@ el('family-fields').addEventListener('input',event => {
   const field = event.target
   if (!field.dataset.field) return
   const values = { ...familyValues.get(selected) }
-  values[field.dataset.field] = field.type === 'checkbox'
-    ? Number(field.checked)
-    : Math.min(Number(field.max), Math.max(0, Math.trunc(field.valueAsNumber) || 0))
+  if (field.validity.badInput) return
+  const count = Math.min(Number(field.max), Math.max(0, Math.trunc(field.valueAsNumber) || 0))
+  if (field.value === '') delete values[field.dataset.field]
+  else {
+    values[field.dataset.field] = count
+    if (Number(field.value) !== count) field.value = count
+  }
   if (selected === 'SG' && ['liveInParents','otherParents'].includes(field.dataset.field)) {
     const other = field.dataset.field === 'liveInParents' ? 'otherParents' : 'liveInParents'
-    values[other] = Math.min(values[other] ?? 0, 2 - values[field.dataset.field])
+    values[other] = Math.min(values[other] ?? 0, 2 - (values[field.dataset.field] ?? 0))
     el('family-' + other).value = values[other]
-  }
-  if (field.type === 'number' && field.value !== '' && Number(field.value) !== values[field.dataset.field]) {
-    field.value = values[field.dataset.field]
   }
   familyValues.set(selected,values)
   update()
 })
+
+for (const id of ['personal-age','personal-children']) {
+  el(id).addEventListener('input',() => {
+    const age = el('personal-age')
+    const children = el('personal-children')
+    const valid = age.validity.valid && children.validity.valid
+    age.setAttribute('aria-invalid',String(!age.validity.valid))
+    children.setAttribute('aria-invalid',String(!children.validity.valid))
+    el('personal-error').hidden = valid
+    if (!valid) return
+    personalAge = Number(age.value)
+    personalChildren = Number(children.value)
+    renderFamilyFields()
+    update()
+  })
+}
 
 for (const select of [el('currency'),el('display')]) {
   select.replaceChildren(...currencyOptions.map(code => new Option(code,code)))
@@ -553,6 +867,8 @@ el('results').addEventListener('click',event => {
     button.setAttribute('aria-current',button === row)
   })
   renderFamilyFields()
+  renderSpouseSettings()
+  renderPayrollFields()
   renderDetail()
   el('detail').scrollIntoView({block:'start'})
 })
@@ -563,14 +879,29 @@ el('reset').addEventListener('click',() => {
   el('deduction').value = '0'
   el('deduction').setAttribute('aria-invalid','false')
   el('deduction-error').hidden = true
-  rates = { ...usdRates }
+  rates = { ...(fxSnapshot?.rates ?? usdRates) }
+  manualFx = false
+  fxEdits++
+  renderFxStatus()
   salaryPeriod = 1
   view = 'after'
   selected = 'SG'
   deductions.clear()
   familyValues.clear()
+  el('marital-status').value = 'single'
+  personalAge = 0
+  personalChildren = 0
+  el('personal-age').value = ''
+  el('personal-children').value = '0'
+  el('personal-age').setAttribute('aria-invalid','false')
+  el('personal-children').setAttribute('aria-invalid','false')
+  el('personal-error').hidden = true
+  payrollValues.clear()
   el('family').open = false
+  el('payroll').open = false
   renderFamilyFields()
+  renderSpouseSettings()
+  renderPayrollFields()
   update()
 })
 function populateFx(values) {
@@ -583,15 +914,61 @@ el('fx-open').addEventListener('click',() => {
   el('fx-dialog').showModal()
 })
 el('fx-close').addEventListener('click',() => el('fx-dialog').close())
-el('fx-default').addEventListener('click',() => populateFx(usdRates))
+el('fx-default').addEventListener('click',() => populateFx(fxSnapshot?.rates ?? usdRates))
 el('fx-form').addEventListener('submit',event => {
   event.preventDefault()
   rates = Object.fromEntries(currencyOptions.map(code => [code,el('fx-' + code).valueAsNumber]))
+  manualFx = currencyOptions.some(code => rates[code] !== (fxSnapshot?.rates ?? usdRates)[code])
+  fxEdits++
+  renderFxStatus()
   el('fx-dialog').close()
   update()
 })
+function renderFxStatus() {
+  const date = fxSnapshot && new Intl.DateTimeFormat('en-SG', {
+    dateStyle:'medium',timeZone:'UTC'
+  }).format(fxSnapshot.updatedAt)
+  let status = refreshingFx ? 'Refreshing rates…' : ''
+  if (manualFx) status += ' Using your manual rates.'
+  else if (fxSnapshot) {
+    const source = fxUnavailable || Date.now() >= fxSnapshot.nextUpdate ? 'Last available rates' : 'Market rates'
+    status += ' ' + source + ' · ' + date + ' (UTC)'
+  } else {
+    status += ' Using illustrative rates.'
+  }
+  if (fxUnavailable && !refreshingFx) status += ' Live feed unavailable.'
+  el('fx-status').textContent = status.trim()
+  el('fx-refresh').disabled = refreshingFx
+}
+
+async function refreshRates() {
+  if (refreshingFx) return
+  const startedAt = fxEdits
+  refreshingFx = true
+  fxUnavailable = false
+  renderFxStatus()
+  try {
+    fxSnapshot = await fetchFxSnapshot(currencyOptions)
+    if (startedAt === fxEdits) {
+      rates = { ...fxSnapshot.rates }
+      manualFx = false
+      update()
+    }
+  } catch {
+    fxUnavailable = true
+  } finally {
+    refreshingFx = false
+    renderFxStatus()
+  }
+}
+
+el('fx-refresh').addEventListener('click',refreshRates)
 renderFamilyFields()
+renderSpouseSettings()
+renderPayrollFields()
+renderFxStatus()
 update()
+if (!fxSnapshot || Date.now() >= fxSnapshot.nextUpdate) refreshRates()
 
 })();
 </script>
