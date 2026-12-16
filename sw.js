@@ -1,4 +1,4 @@
-const CACHE = 'tax-v8';
+const CACHE = 'tax-v9';
 const ASSETS = ['./', './index.html', './guide.html', './manifest.json', './icons/icon-192.png', './icons/icon-512.png'];
 
 self.addEventListener('install', (e) => {
