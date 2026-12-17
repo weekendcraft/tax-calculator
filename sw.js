@@ -1,4 +1,4 @@
-const cacheName = 'straits-tax-atlas-v10'
+const cacheName = 'straits-tax-atlas-v11'
 const root = new URL(self.registration.scope)
 const index = new URL('index.html', root).href
 const offlineFiles = [
